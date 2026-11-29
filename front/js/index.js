@@ -3330,7 +3330,7 @@ function renderAnalysisSummary() {
       .sort((a, b) => a.index - b.index);
 
     const momentLabels = {
-      brilliant: 'Бриллиант',
+      brilliant: '💎 Бриллиант',
       great: 'Замечательный',
       blunder: 'Зевок',
       miss: 'Промах',
