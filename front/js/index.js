@@ -185,48 +185,15 @@ async function loadStockfishStatus() {
   }
 }
 
-async function initApp() {
+function initApp() {
   try {
-    const todayName = getTodayInfo();
-    // Не блокируем загрузку тренажёра, если служебная проверка движка недоступна.
+    // Анализатор работает автономно: загрузка профиля, плана, задач и дебютов
+    // не должна блокировать запуск Stockfish и просмотр партии.
     loadStockfishStatus();
-
-    const [planRes, puzzlesRes, endgamesRes, openingsRes, recRes] = await Promise.all([
-      fetch('/api/plan'), fetch('/api/puzzles'), fetch('/api/endgames'), fetch('/api/openings'), fetch('/api/recommendations')
-    ]);
-
-    const checkResponse = async (res, name) => {
-      if (!res.ok) throw new Error(`Сервер вернул ошибку ${res.status} для ${name}`);
-      const text = await res.text();
-      if (text.startsWith('<!DOCTYPE')) throw new Error('Запустите бэкенд через uvicorn и откройте http://127.0.0.1:8000');
-      return JSON.parse(text);
-    };
-
-    const planData = await checkResponse(planRes, 'plan');
-    PLAN = planData.plan || [];
-    GOAL_PROFILE = planData.goal || null;
-    totalDays = PLAN.length;
-    renderGoalSummary(GOAL_PROFILE);
-    puzzlesData = (await checkResponse(puzzlesRes, 'puzzles')).puzzles;
-    endgamesData = (await checkResponse(endgamesRes, 'endgames')).endgames;
-    openingsData = (await checkResponse(openingsRes, 'openings')).openings;
-    const recData = await checkResponse(recRes, 'recommendations');
-
-    updateRecommendationsUI(recData.recommendations);
-    renderPlan(todayName);
-    window.dispatchEvent(new CustomEvent('chess-plan-updated'));
-    renderPuzzlesList();
-    renderEndgamesList();
-    renderSideButtons();
     initAnalysis();
-
     initRightClickDrawing('analysisBoard');
-    initRightClickDrawing('puzzleBoard');
-    initRightClickDrawing('endgameBoard');
-    initRightClickDrawing('openingBoard');
-
-  } catch (e) {
-    showError('<b>Ошибка загрузки данных:</b><br>' + e.message);
+  } catch (error) {
+    showError('<b>Не удалось запустить анализатор:</b> ' + String(error.message || error));
   }
 }
 

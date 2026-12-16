@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Trainer — Шахматный тренажёр</title>
+<title>Chess Analyzer — Анализ шахматных партий</title>
 <link rel="stylesheet" href="/css/chessboard-1.0.0.min.css">
 <link rel="stylesheet" href="/css/index.css?v=20261121-cyan-blue-palette-v1">
 <link rel="stylesheet" href="/css/index-layout.css?v=20261118-opening-training-card">
 <link rel="stylesheet" href="/css/analysis-enhancements.css?v=20261119-explain-button-v1">
-<link rel="stylesheet" href="/css/coach.css?v=20261107-weekly-explanations-v1">
-<link rel="stylesheet" href="/css/auth.css?v=20261102-auth-v4">
+
+
 <link rel="stylesheet" href="/css/site-refinement.css?v=20261104-daily-v1">
-<link rel="stylesheet" href="/css/daily-dashboard.css?v=20261107-weekly-progress-v1">
+
 <link rel="stylesheet" href="/css/theme-unified.css?v=20261121-violet-slate-v3">
-<link rel="stylesheet" href="/css/subscription.css?v=20261115-subscription-v1">
-<link rel="stylesheet" href="/css/chess-assessment.css?v=20261118-v1">
+<link rel="stylesheet" href="/css/analysis-only.css?v=20261216-clean-analysis-v1">
+
+
 <script src="/js/board-interactions.js?v=20261102-clickmove-v2" defer></script>
 <script src="/js/jquery.min.js"></script>
 <script src="/js/chessboard-1.0.0.min.js?v=20261102-rightclick-v1"></script>
@@ -30,65 +31,23 @@
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar">
-    <a href="/" class="brand">
-      <span class="brand-mark">♞</span>
-      <span class="brand-text"><strong>CHESS TRAINER</strong><small>Твой шахматный прогресс</small></span>
-    </a>
-
-    <div class="sidebar-section-label">ИГРА</div>
-    <nav class="sidebar-nav">
-      <a href="/bots" class="side-link"><span class="side-icon">♟</span><span>Игра с ботом</span><span class="side-arrow">↗</span></a>
-      <a href="/mates" class="side-link"><span class="side-icon">♔</span><span>Практика матов</span><span class="side-arrow">↗</span></a>
-    </nav>
-
-    <div class="sidebar-section-label">ТРЕНИРОВКА</div>
-    <nav class="sidebar-nav">
-      <button class="side-link tab-btn active" data-tab="assessment"><span class="side-icon">✓</span><span>Тест шахматиста</span></button>
-      <!-- Раздел задач скрыт из меню и интерфейса. Служебные элементы ниже оставлены для совместимости со старым index.js. -->
-      <button class="side-link tab-btn" data-tab="endgames"><span class="side-icon">♜</span><span>Эндшпили</span></button>
-      <a href="/openings" class="side-link"><span class="side-icon">♘</span><span>Тренировка дебютов</span><span class="side-arrow">↗</span></a>
-      <button class="side-link tab-btn" data-tab="analysis"><span class="side-icon">⌕</span><span>Анализ партий</span></button>
-      <button class="side-link tab-btn" data-tab="errors"><span class="side-icon">⚡</span><span>Задачи</span></button>
-    </nav>
-
-    <div class="sidebar-section-label">МОЙ ПРОГРЕСС</div>
-    <nav class="sidebar-nav">
-      
-      <button class="side-link tab-btn" data-tab="streak"><span class="side-icon">🔥</span><span>Винстрик</span></button>
-
-    </nav>
-
-    <div class="sidebar-section-label">АККАУНТ</div>
-    <nav class="sidebar-nav">
-      <button class="side-link tab-btn" data-tab="subscription"><span class="side-icon">♛</span><span>Подписка</span></button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="target-card"><span class="target-icon">♛</span><span><strong>Твоя цель</strong><small>800 → 1300 ELO</small></span></div>
-      <div class="sidebar-version">CHESS TRAINER · 1.0</div>
-    </div>
-  </aside>
+  <aside class="sidebar analysis-legacy-sidebar" aria-hidden="true" hidden></aside>
 
   <div class="main-area">
     <header class="main-topbar">
       <div class="topbar-title">
-        <div class="topbar-kicker">ТВОЁ ШАХМАТНОЕ ПРОСТРАНСТВО</div>
-        <h1>Шахматный тренажёр</h1>
-        <p>Тренируйся, анализируй и становись сильнее</p>
+        <div class="topbar-kicker">CHESS ANALYZER</div>
+        <h1>Анализатор шахматных партий</h1>
+        <p>Загрузи PGN или партию с Chess.com / Lichess и разбери каждый ход с Stockfish</p>
       </div>
-      <div class="today-banner" id="today-date"><span class="today-label">СЕГОДНЯ</span><strong>Загрузка даты...</strong></div>
-      <div class="account-actions" id="accountActions" hidden>
-        <span class="account-chip" id="accountChip">Аккаунт</span>
-        <button type="button" class="account-logout" id="accountEditGoalBtn">Цель</button>
-        <button type="button" class="account-logout" id="accountLogoutBtn">Выйти</button>
-      </div>
+      <div class="today-banner" id="today-date" hidden><span class="today-label">СЕГОДНЯ</span><strong>Загрузка даты...</strong></div>
+      
     </header>
 
     <main class="main-content">
       <div id="error-banner"></div>
 
-      <section id="tab-assessment" class="tab-content active">
+      <section id="tab-assessment" class="tab-content">
         <div class="section-heading"><div><div class="section-kicker">ШАХМАТНАЯ ДИАГНОСТИКА</div><h2>Тест шахматиста</h2><p>Ответь честно — так тренер поймёт, что именно мешает тебе расти</p></div><div class="section-badge">10 вопросов · 3 минуты</div></div>
         <section class="assessment-intro coach-panel">
           <div><span class="coach-label">ТВОЯ ТОЧКА СТАРТА</span><h3>Насколько хорошо ты знаешь свою игру?</h3><p>Здесь нет правильных и неправильных ответов. Укажи, как обычно играешь в рапид, а не как получается в лучшей партии. По результатам появятся твои сильные стороны и главные направления тренировки.</p></div>
@@ -288,8 +247,8 @@
         </div>
       </section>
 
-      <section id="tab-analysis" class="tab-content">
-        <div class="section-heading"><div><div class="section-kicker">РАЗБОР ИГРЫ</div><h2>Анализ партий</h2><p>Загружай партии с Chess.com, Lichess или PGN и разбирай каждый ход</p></div><span id="analysisEngineStatus" class="section-badge analysis-engine-status" role="status" aria-live="polite">Проверяем Stockfish…</span></div>
+      <section id="tab-analysis" class="tab-content active">
+        <div class="section-heading"><div><div class="section-kicker">STOCKFISH GAME REVIEW</div><h2>Анализ партии</h2><p>Загружай партии с Chess.com, Lichess или PGN и разбирай каждый ход</p></div><span id="analysisEngineStatus" class="section-badge analysis-engine-status" role="status" aria-live="polite">Проверяем Stockfish…</span></div>
         <details class="analysis-source-dropdown" id="analysisSourceDetails">
           <summary><span class="analysis-source-summary-title">Загрузить партию</span><span class="analysis-source-summary-value" id="analysisSourceSummaryValue">Chess.com</span></summary>
           <div class="analysis-source-body">
@@ -311,6 +270,14 @@
           </div>
         </details>
         <div class="analysis-download-row"><button type="button" id="analysisDownloadPgnBtn" class="action-btn analysis-download-pgn" title="Скачать исходную партию в формате PGN" disabled>⬇ Скачать PGN</button></div>
+        <div class="analysis-symbol-legend" aria-label="Обозначения качества ходов">
+  <span><i class="move-class-icon cls-brilliant" aria-hidden="true">💎</i> Бриллиант</span>
+  <span><i class="move-class-icon cls-best" aria-hidden="true">★</i> Лучший</span>
+  <span><i class="move-class-icon cls-excellent" aria-hidden="true">✓</i> Отличный</span>
+  <span><i class="move-class-icon cls-inaccuracy" aria-hidden="true">?!</i> Неточность</span>
+  <span><i class="move-class-icon cls-mistake" aria-hidden="true">?</i> Ошибка</span>
+  <span><i class="move-class-icon cls-blunder" aria-hidden="true">‼</i> Зевок</span>
+</div>
         <section class="analysis-job-progress" id="analysisJobProgress" hidden aria-live="polite" aria-atomic="true">
           <div class="analysis-job-progress-head">
             <strong id="analysisJobProgressLabel">Подготовка Stockfish…</strong>
@@ -335,7 +302,7 @@
               <div class="eval-text" id="evalText">0.0</div>
               <canvas id="evalGraph" width="150" height="420" role="img" aria-label="График оценки Stockfish: белые вверх, чёрные вниз"></canvas>
               <div class="analysis-eval-chart-caption"><span>Белые ↑</span><span>Чёрные ↓</span></div>
-            </section><div class="move-list-container"><div class="move-list-toolbar"><strong>Ходы партии</strong><div class="move-list-toolbar-actions"><button type="button" id="analysisSendToDrillsBtn" class="action-btn move-jump-btn" title="Сохранить ошибки этой партии как тактические задания" disabled>⚡ В тактику</button><button type="button" id="analysisMoveTop" class="action-btn move-jump-btn" title="К первому ходу">⏮ В начало</button><button type="button" id="analysisMoveBottom" class="action-btn move-jump-btn" title="К последнему ходу">В конец ⏭</button></div></div><div class="move-headers"><div class="header-num">№</div><div class="header-white" id="headerWhite">Белые</div><div class="header-black" id="headerBlack">Чёрные</div></div><div class="move-eval-legend"><span>Оценка справа от каждого хода — позиция после него; «+» означает преимущество белых.</span></div><table class="move-table" id="moveTable"><tbody id="moveTableBody"></tbody></table></div><section id="analysisVariationPanel" class="analysis-variation-panel" hidden>
+            </section><div class="move-list-container"><div class="move-list-toolbar"><strong>Ходы партии</strong><div class="move-list-toolbar-actions"><button type="button" id="analysisSendToDrillsBtn" class="action-btn move-jump-btn" hidden title="Сохранить ошибки этой партии как тактические задания" disabled>⚡ В тактику</button><button type="button" id="analysisMoveTop" class="action-btn move-jump-btn" title="К первому ходу">⏮ В начало</button><button type="button" id="analysisMoveBottom" class="action-btn move-jump-btn" title="К последнему ходу">В конец ⏭</button></div></div><div class="move-headers"><div class="header-num">№</div><div class="header-white" id="headerWhite">Белые</div><div class="header-black" id="headerBlack">Чёрные</div></div><div class="move-eval-legend"><span>Оценка справа от каждого хода — позиция после него; «+» означает преимущество белых.</span></div><table class="move-table" id="moveTable"><tbody id="moveTableBody"></tbody></table></div><section id="analysisVariationPanel" class="analysis-variation-panel" hidden>
               <div class="analysis-variation-panel-head"><strong>Твоя вариация</strong><small>Оценка каждого хода Stockfish</small></div>
               <div id="analysisVariationMoves" class="analysis-variation-moves"></div>
             </section><div class="top-lines"><div class="top-lines-heading"><div class="panel-mini-title">Топ-3 продолжения</div><button type="button" class="refresh-engine-lines" id="refreshEngineLinesBtn" title="Повторить анализ этой позиции">↻ Обновить</button></div><div id="topLinesList">Выберите игру...</div></div>

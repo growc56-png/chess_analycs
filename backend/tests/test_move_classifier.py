@@ -304,20 +304,45 @@ class AnalysisMetricTests(unittest.TestCase):
         self.assertIsNone(_forced_mate_in_for(winning_for_white, chess.BLACK))
         self.assertIsNone(_forced_mate_in_for(losing_for_white, chess.WHITE))
 
-    def test_expected_points_loss_is_non_negative_and_uses_player_pov(self):
+    def test_expected_points_loss_uses_the_moving_players_perspective(self):
         from services.game_analyzer import _calculate_loss_metrics
 
+        # Scores returned by Stockfish are White-relative. A White move that
+        # drops +1.50 to +0.50 and a Black move that drops Black's position
+        # from -1.50 to -2.50 must both report a positive loss.
+        cases = (
+            (chess.WHITE, 150, 50, 150, 50),
+            (chess.BLACK, 150, 250, -150, -250),
+        )
+        for mover, before_cp_expected, after_cp_expected, before_pov, after_pov in cases:
+            with self.subTest(mover="white" if mover == chess.WHITE else "black"):
+                before = chess.engine.PovScore(
+                    chess.engine.Cp(before_cp_expected), chess.WHITE
+                )
+                after = chess.engine.PovScore(
+                    chess.engine.Cp(after_cp_expected), chess.WHITE
+                )
+                loss, cp_loss, before_cp, after_cp = _calculate_loss_metrics(
+                    before, after, mover
+                )
+                self.assertGreater(loss, 0)
+                self.assertEqual(cp_loss, 100)
+                self.assertEqual(before_cp, before_pov)
+                self.assertEqual(after_cp, after_pov)
+
+    def test_black_improving_position_is_not_counted_as_a_loss(self):
+        from services.game_analyzer import _calculate_loss_metrics
+
+        # White's advantage falls from +1.50 to +0.50: this is good for Black.
         before = chess.engine.PovScore(chess.engine.Cp(150), chess.WHITE)
         after = chess.engine.PovScore(chess.engine.Cp(50), chess.WHITE)
         loss, cp_loss, before_cp, after_cp = _calculate_loss_metrics(
-            before,
-            after,
-            chess.WHITE,
+            before, after, chess.BLACK
         )
-        self.assertGreater(loss, 0)
-        self.assertEqual(cp_loss, 100)
-        self.assertEqual(before_cp, 150)
-        self.assertEqual(after_cp, 50)
+        self.assertEqual(loss, 0.0)
+        self.assertEqual(cp_loss, 0)
+        self.assertEqual(before_cp, -150)
+        self.assertEqual(after_cp, -50)
 
 
 if __name__ == "__main__":
