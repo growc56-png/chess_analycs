@@ -14,7 +14,7 @@
 
 <link rel="stylesheet" href="/css/theme-unified.css?v=20261121-violet-slate-v3">
 <link rel="stylesheet" href="/css/analysis-only.css?v=20261216-vivid-icons-v2">
-<link rel="stylesheet" href="/css/analysis-workspace.css?v=20261216-compact-move-icons-stats-v1">
+<link rel="stylesheet" href="/css/analysis-workspace.css?v=20261217-sidebar-progress-evals-v2">
 <link rel="stylesheet" href="/css/auth.css?v=20261216-auth-overlay-fix">
 
 
@@ -26,7 +26,7 @@
 <script src="/js/chess-premove.js?v=20261103-unified-premove-v3" defer></script>
 <script src="/js/board-drawing.js?v=20261103-unified-premove-v3" defer></script>
 <script src="/js/auth.js?v=20261216-remove-admin-password-v2" defer></script>
-<script src="/js/index.js?v=20261217-chesscom-proxy-v1" defer></script>
+<script src="/js/index.js?v=20261217-sidebar-progress-evals-v2" defer></script>
 <script src="/js/analysis-workspace.js?v=20261216-rebuild-v1" defer></script>
 
 <script src="/js/errors.js?v=20261121-puzzle-proxy-v4" defer></script>
@@ -266,20 +266,6 @@
     <button type="button" id="analysisVariationReturnBtn" class="action-btn">↩ Вернуться к партии</button>
   </div>
 
-  <section class="analysis-job-progress" id="analysisJobProgress" hidden aria-live="polite" aria-atomic="true">
-    <div class="analysis-job-progress-head">
-      <strong id="analysisJobProgressLabel">Подготовка Stockfish…</strong>
-      <span id="analysisJobProgressValue">0%</span>
-    </div>
-    <div class="analysis-job-progress-track" id="analysisJobProgressTrack" role="progressbar" aria-label="Прогресс анализа партии" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <span class="analysis-job-progress-fill" id="analysisJobProgressFill"></span>
-    </div>
-    <div class="analysis-job-progress-foot">
-      <span id="analysisJobProgressMeta">Подготовка партии</span>
-      <strong id="analysisJobProgressRemaining">Оцениваем время…</strong>
-    </div>
-  </section>
-
   <div class="analysis-container analysis-workspace">
     <main class="left-panel analysis-board-panel">
       <div class="analysis-board-column">
@@ -369,6 +355,20 @@
           </div>
         </section>
 
+          <section class="analysis-job-progress" id="analysisJobProgress" hidden aria-live="polite" aria-atomic="true">
+            <div class="analysis-job-progress-head">
+              <strong id="analysisJobProgressLabel">Подготовка Stockfish…</strong>
+              <span id="analysisJobProgressValue">0%</span>
+            </div>
+            <div class="analysis-job-progress-track" id="analysisJobProgressTrack" role="progressbar" aria-label="Прогресс анализа партии" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span class="analysis-job-progress-fill" id="analysisJobProgressFill"></span>
+            </div>
+            <div class="analysis-job-progress-foot">
+              <span id="analysisJobProgressMeta">Подготовка партии</span>
+              <strong id="analysisJobProgressRemaining">Оцениваем время…</strong>
+            </div>
+          </section>
+
         <section class="move-list-container analysis-move-history">
           <div class="move-list-toolbar">
             <div><span class="analysis-card-kicker">ХОД ЗА ХОДОМ</span><strong>История партии</strong></div>
@@ -383,7 +383,7 @@
             <div class="header-white" id="headerWhite">Белые</div>
             <div class="header-black" id="headerBlack">Чёрные</div>
           </div>
-          <div class="move-eval-legend">Нажми на любой ход, чтобы перейти к этой позиции на доске.</div>
+          <div class="move-eval-legend">Оценка после каждого хода: «+» — преимущество белых, «−» — чёрных. Нажми на ход, чтобы перейти к этой позиции.</div>
           <table class="move-table" id="moveTable">
             <tbody id="moveTableBody"></tbody>
           </table>
