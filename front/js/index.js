@@ -2543,7 +2543,14 @@ function updatePlayerNamesAndMaterial(fen) {
   
   const topEl = document.getElementById('topPlayer');
   const bottomEl = document.getElementById('bottomPlayer');
-  
+
+  if (topEl && bottomEl) {
+    topEl.classList.toggle('white-player', Boolean(isBoardFlipped));
+    topEl.classList.toggle('black-player', !isBoardFlipped);
+    bottomEl.classList.toggle('black-player', Boolean(isBoardFlipped));
+    bottomEl.classList.toggle('white-player', !isBoardFlipped);
+  }
+
   if (isBoardFlipped) {
     topEl.innerHTML = `<span>${whiteDisplay} <span class="captured-pieces">${whiteCapturedStr}</span></span><span class="player-clock" id="topClock">${document.getElementById('topClock').textContent}</span>`;
     bottomEl.innerHTML = `<span>${blackDisplay} <span class="captured-pieces">${blackCapturedStr}</span></span><span class="player-clock" id="bottomClock">${document.getElementById('bottomClock').textContent}</span>`;
@@ -3081,6 +3088,8 @@ async function analyzePGN(pgn, gameUrl) {
   document.getElementById('evalText').textContent = 'Анализ...';
   document.getElementById('topLinesList').innerHTML = '<span style="color:#81b64c; font-weight:600;">Stockfish анализирует партию...</span>';
   document.getElementById('moveTableBody').innerHTML = '';
+  const historyEmptyState = document.querySelector('.analysis-history-empty');
+  if (historyEmptyState) historyEmptyState.hidden = false;
   const moveListContainer = document.querySelector('.move-list-container');
   if (moveListContainer) moveListContainer.scrollTop = 0;
   drawArrows(null);
