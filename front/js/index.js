@@ -2706,16 +2706,16 @@ function drawBoardBadge(moveData) {
 
   const classMap = {
     brilliant: { text: '💎', title: 'Бриллиантовый ход', css: 'badge-brilliant' },
-    great: { text: '⚡', title: 'Замечательный ход', css: 'badge-great' },
-    best: { text: '✓', title: 'Лучший ход', css: 'badge-best' },
-    excellent: { text: '!', title: 'Отличный ход', css: 'badge-excellent' },
-    good: { text: '★', title: 'Хороший ход', css: 'badge-good' },
+    great: { text: '!', title: 'Замечательный ход', css: 'badge-great' },
+    best: { text: '★', title: 'Лучший ход', css: 'badge-best' },
+    excellent: { text: '✓', title: 'Отличный ход', css: 'badge-excellent' },
+    good: { text: '●', title: 'Хороший ход', css: 'badge-good' },
     inaccuracy: { text: '?!', title: 'Неточность', css: 'badge-inaccuracy' },
     mistake: { text: '?', title: 'Ошибка', css: 'badge-mistake' },
-    miss: { text: '◎', title: 'Промах', css: 'badge-miss' },
-    blunder: { text: '×', title: 'Зевок', css: 'badge-blunder' },
-    book: { text: '▤', title: 'Дебютный ход', css: 'badge-book' },
-    forced: { text: '⚑', title: 'Вынужденный ход', css: 'badge-forced' }
+    miss: { text: '✕', title: 'Промах', css: 'badge-miss' },
+    blunder: { text: '??', title: 'Зевок', css: 'badge-blunder' },
+    book: { text: '📖', title: 'Дебютный ход', css: 'badge-book' },
+    forced: { text: '□', title: 'Вынужденный ход', css: 'badge-forced' }
   };
 
   const marker = classMap[moveData.classification];
@@ -3149,16 +3149,16 @@ function formatSpentTime(seconds) {
 
 const ANALYSIS_CLASS_ROWS = [
   { key: 'brilliant', label: 'Бриллиантовый', icon: '💎', className: 'brilliant' },
-  { key: 'great', label: 'Замечательный', icon: '⚡', className: 'great' },
-  { key: 'best', label: 'Лучший', icon: '✓', className: 'best' },
-  { key: 'excellent', label: 'Отличный', icon: '!', className: 'excellent' },
-  { key: 'good', label: 'Хороший', icon: '★', className: 'good' },
-  { key: 'inaccuracy', label: 'Неточность', icon: '?!', className: 'inaccuracy' },
+  { key: 'great', label: 'Замечательный', icon: '!', className: 'great' },
+  { key: 'best', label: 'Лучший', icon: '★', className: 'best' },
+  { key: 'excellent', label: 'Отличный', icon: '✓', className: 'excellent' },
+  { key: 'good', label: 'Хороший', icon: '●', className: 'good' },
+  { key: 'inaccuracy', label: 'Неточность', icon: '⚠', className: 'inaccuracy' },
   { key: 'mistake', label: 'Ошибка', icon: '?', className: 'mistake' },
-  { key: 'miss', label: 'Промах', icon: '◎', className: 'miss' },
-  { key: 'blunder', label: 'Зевок', icon: '×', className: 'blunder' },
-  { key: 'book', label: 'Теория', icon: '▤', className: 'book' },
-  { key: 'forced', label: 'Вынужденный', icon: '⚑', className: 'forced' }
+  { key: 'miss', label: 'Промах', icon: '✕', className: 'miss' },
+  { key: 'blunder', label: 'Зевок', icon: '‼', className: 'blunder' },
+  { key: 'book', label: 'Теория', icon: '📖', className: 'book' },
+  { key: 'forced', label: 'Вынужденный', icon: '□', className: 'forced' }
 ];
 
 function getMoveAccuracy(move) {
