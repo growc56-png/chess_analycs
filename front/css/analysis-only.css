@@ -595,3 +595,205 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   #tab-analysis *, .main-topbar * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* UniChess-inspired dark analysis workspace */
+:root {
+  --an-bg: #171615;
+  --an-surface: #292827;
+  --an-border: #41403e;
+  --an-text: #f2f0ec;
+  --an-muted: #aaa6a0;
+  --an-green: #78a746;
+  --an-green-dark: #9ac76b;
+  --an-shadow: 0 8px 24px rgba(0,0,0,.18);
+}
+html, body, .app-shell, .main-area {
+  background: #171615 !important;
+  color: #f2f0ec !important;
+}
+.main-topbar {
+  background: #1d1c1b !important;
+  border-bottom-color: #373533 !important;
+  box-shadow: none !important;
+}
+.main-topbar h1, #tab-analysis .section-heading h2 {
+  color: #f5f2ed !important;
+}
+.main-topbar p, #tab-analysis .section-heading p {
+  color: #aaa6a0 !important;
+}
+#tab-analysis .section-kicker { color: #c59a6b !important; }
+#tab-analysis .section-badge {
+  background: #302f2d !important;
+  border-color: #484643 !important;
+  color: #d7d2ca !important;
+}
+#tab-analysis .analysis-source-dropdown,
+#tab-analysis .analysis-job-progress,
+#tab-analysis .player-name,
+#tab-analysis .analysis-eval-chart,
+#tab-analysis .top-lines,
+#tab-analysis .move-list-container,
+#tab-analysis .analysis-move-insight,
+#tab-analysis .analysis-insights > *,
+#tab-analysis .analysis-variation-panel {
+  background: #353432 !important;
+  border-color: #494744 !important;
+  color: #f1eee8 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.16) !important;
+}
+#tab-analysis .analysis-source-dropdown > summary,
+#tab-analysis .analysis-source-body {
+  background: #353432 !important;
+  color: #f1eee8 !important;
+  border-color: #494744 !important;
+}
+#tab-analysis .analysis-source-dropdown input,
+#tab-analysis .analysis-source-dropdown select,
+#tab-analysis .analysis-source-dropdown textarea {
+  background: #252422 !important;
+  border-color: #55514c !important;
+  color: #f2f0ec !important;
+}
+#tab-analysis .analysis-source-dropdown input::placeholder,
+#tab-analysis .analysis-source-dropdown textarea::placeholder {
+  color: #928d86 !important;
+}
+#tab-analysis .analysis-source-dropdown .action-btn,
+#tab-analysis .analysis-navigation .action-btn,
+#tab-analysis .move-list-toolbar .action-btn,
+#tab-analysis .refresh-engine-lines {
+  background: #454340 !important;
+  border-color: #5a5752 !important;
+  color: #eeeae3 !important;
+}
+#tab-analysis .analysis-source-dropdown .analysis-latest-btn,
+#tab-analysis .analysis-pgn-submit,
+#tab-analysis .analysis-navigation .analysis-play-btn {
+  background: #789d4d !important;
+  border-color: #789d4d !important;
+  color: #fff !important;
+}
+#tab-analysis .analysis-download-pgn {
+  background: #292f3b !important;
+  border-color: #43536e !important;
+  color: #a9c5ff !important;
+}
+#tab-analysis .analysis-symbol-legend {
+  background: #292827 !important;
+  border-color: #41403e !important;
+  color: #d1ccc4 !important;
+}
+#tab-analysis .analysis-eval-bar {
+  border-color: #77716a !important;
+  background: #282725 !important;
+}
+#tab-analysis #evalBarWhite { background: #eeeae2 !important; }
+#tab-analysis .right-panel .analysis-eval-chart .eval-text {
+  background: #292827 !important;
+  border-color: #4a4742 !important;
+  color: #f2f0ec !important;
+}
+#tab-analysis .right-panel #evalGraph {
+  background: #292827 !important;
+  border-color: #4a4742 !important;
+}
+#tab-analysis .analysis-eval-chart-caption,
+#tab-analysis .analysis-job-progress-head,
+#tab-analysis .analysis-job-progress-foot {
+  color: #aaa6a0 !important;
+}
+#tab-analysis .panel-mini-title,
+#tab-analysis .move-list-toolbar strong,
+#tab-analysis .analysis-move-insight > strong,
+#tab-analysis .analysis-insights-title {
+  color: #f1eee8 !important;
+}
+#tab-analysis .move-list-toolbar {
+  background: #302f2d !important;
+  border-bottom-color: #494744 !important;
+}
+#tab-analysis .move-headers {
+  background: #292827 !important;
+  border-bottom-color: #494744 !important;
+  color: #c9c3ba !important;
+}
+#tab-analysis .move-table,
+#tab-analysis .move-table td,
+#tab-analysis .move-cell {
+  color: #eeeae3 !important;
+}
+#tab-analysis .move-table tr { border-bottom-color: #45423e !important; }
+#tab-analysis .move-cell:hover,
+#tab-analysis .move-cell:focus-visible {
+  background: #45443f !important;
+  border-color: #706957 !important;
+}
+#tab-analysis .move-cell.active {
+  background: #514d3e !important;
+  border-color: #a18b5d !important;
+  color: #fff5dc !important;
+}
+#tab-analysis .move-eval,
+#tab-analysis .analysis-move-insight p,
+#tab-analysis .analysis-move-insight-meta,
+#tab-analysis .analysis-deep-summary,
+#tab-analysis .analysis-accuracy-note {
+  color: #b7b1a8 !important;
+}
+#tab-analysis .top-line-button {
+  background: #2b2a28 !important;
+  border-color: #4a4742 !important;
+  color: #f0ede7 !important;
+}
+#tab-analysis .top-line-button .top-line-move { color: #a8ce78 !important; }
+#tab-analysis .top-line-button .top-line-pv { color: #b7b1a8 !important; }
+#tab-analysis .top-line-button .top-line-eval { color: #f0ede7 !important; }
+#tab-analysis .analysis-move-insight-best,
+#tab-analysis .analysis-variation-notice {
+  background: #303b2b !important;
+  border-color: #536b42 !important;
+  color: #d9edc8 !important;
+}
+#tab-analysis .analysis-accuracy-grid { background: #252422 !important; }
+#tab-analysis .analysis-accuracy-side.white {
+  background: #e8e4dc !important;
+  color: #272522 !important;
+  border-right-color: #77716a !important;
+}
+#tab-analysis .analysis-accuracy-side.black {
+  background: #252422 !important;
+  color: #f1eee8 !important;
+}
+#tab-analysis .analysis-accuracy-track { background: rgba(0,0,0,.16) !important; }
+#tab-analysis .analysis-accuracy-side.black .analysis-accuracy-track { background: rgba(255,255,255,.17) !important; }
+#tab-analysis .analysis-category-name,
+#tab-analysis .analysis-phase-row,
+#tab-analysis .analysis-count,
+#tab-analysis .analysis-phase-row strong { color: #d1ccc4 !important; }
+#tab-analysis .analysis-key-moment {
+  background: #2b2a28 !important;
+  border-color: #494642 !important;
+  color: #eeeae3 !important;
+}
+#tab-analysis .analysis-key-moment:hover { background: #393831 !important; }
+#tab-analysis .analysis-explain-button,
+#tab-analysis .analysis-retry-btn {
+  background: #303b2b !important;
+  border-color: #536b42 !important;
+  color: #cce5b5 !important;
+}
+#tab-analysis .analysis-stats-empty { color: #918b83 !important; }
+
+/* Warm wooden squares like the UniChess reference board. */
+#tab-analysis #analysisBoard .white-1e1d7 { background-color: #f0d9b5 !important; }
+#tab-analysis #analysisBoard .black-3c85d { background-color: #b58863 !important; }
+#tab-analysis .board-area { background: #242220 !important; }
+#tab-analysis .player-name {
+  border-radius: 8px !important;
+  min-height: 38px;
+}
+@media (max-width: 1120px) {
+  #tab-analysis .analysis-container { grid-template-columns: minmax(0,1fr) !important; }
+}
