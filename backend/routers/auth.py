@@ -42,7 +42,6 @@ class RegisterBody(BaseModel):
 class LoginBody(BaseModel):
     email: str = Field(min_length=5, max_length=254)
     password: str = Field(min_length=1, max_length=128)
-    admin_password: str | None = Field(default=None, min_length=12, max_length=128)
 
 
 class ProfileBody(BaseModel):
@@ -179,10 +178,6 @@ def login(
     # Не раскрываем, существует ли конкретная почта.
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Неверная почта или пароль.")
-    if user.is_admin:
-        if not user.admin_password_hash or not body.admin_password or not verify_password(body.admin_password, user.admin_password_hash):
-            raise HTTPException(status_code=401, detail="Для этого аккаунта требуется дополнительный пароль администратора.")
-
     token = create_session(db, user)
     set_session_cookie(response, token, secure=_secure_cookie(request))
     return {"ok": True, "user": _user_payload(user)}
@@ -255,7 +250,7 @@ def save_profile(
 
 # Административные операции. Роль проверяется на сервере по записи пользователя.
 def require_admin(user: User = Depends(get_current_user)) -> User:
-    if not user.is_admin or not user.admin_password_hash:
+    if not user.is_admin:
         raise HTTPException(status_code=403, detail="Доступ только для администратора.")
     return user
 
