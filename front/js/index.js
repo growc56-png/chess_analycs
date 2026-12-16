@@ -2699,7 +2699,6 @@ function drawBoardBadge(moveData) {
   const boardEl = document.getElementById('analysisBoard');
   if (!boardEl) return;
 
-  // Сбрасываем прежнюю цветовую отметку и значок выбранного хода.
   boardEl.querySelector('.custom-overlay')?.remove();
   boardEl.querySelectorAll('.board-badge').forEach(node => node.remove());
   boardEl.querySelectorAll('[class*="analysis-square-"]').forEach(square => {
@@ -2711,6 +2710,7 @@ function drawBoardBadge(moveData) {
   const toSquare = moveData.uci.slice(2, 4).toLowerCase();
   if (!/^[a-h][1-8]$/.test(fromSquare) || !/^[a-h][1-8]$/.test(toSquare)) return;
 
+  const meta = ANALYSIS_CLASS_ROWS.find(row => row.key === moveData.classification);
   const squareClass = 'analysis-square-' + (moveData.classification || '');
   if (moveData.classification) {
     boardEl.querySelector('.square-' + fromSquare)?.classList.add(squareClass);
@@ -2720,21 +2720,6 @@ function drawBoardBadge(moveData) {
   const squareEl = boardEl.querySelector('.square-' + toSquare);
   if (!squareEl) return;
 
-  const classMap = {
-    brilliant: { text: '💎', title: 'Бриллиантовый ход', css: 'badge-brilliant' },
-    great: { text: '!', title: 'Замечательный ход', css: 'badge-great' },
-    best: { text: '★', title: 'Лучший ход', css: 'badge-best' },
-    excellent: { text: '✓', title: 'Отличный ход', css: 'badge-excellent' },
-    good: { text: '●', title: 'Хороший ход', css: 'badge-good' },
-    inaccuracy: { text: '?!', title: 'Неточность', css: 'badge-inaccuracy' },
-    mistake: { text: '?', title: 'Ошибка', css: 'badge-mistake' },
-    miss: { text: '✕', title: 'Промах', css: 'badge-miss' },
-    blunder: { text: '??', title: 'Зевок', css: 'badge-blunder' },
-    book: { text: '📖', title: 'Дебютный ход', css: 'badge-book' },
-    forced: { text: '□', title: 'Вынужденный ход', css: 'badge-forced' }
-  };
-
-  const marker = classMap[moveData.classification];
   const badge = document.createElement('div');
   badge.className = 'board-badge';
   badge.style.position = 'absolute';
@@ -2742,26 +2727,24 @@ function drawBoardBadge(moveData) {
   badge.style.right = '3px';
   badge.style.left = 'auto';
   badge.style.transform = 'none';
-  if (marker && marker.html) {
-    badge.innerHTML = marker.html;
+
+  if (meta && meta.iconFile) {
+    badge.innerHTML = getMoveClassIconHTML(meta, 'board-grade-icon');
+  } else if (meta) {
+    badge.textContent = '—';
   } else {
-    badge.textContent = marker ? marker.text : (
-      moveData.is_mate
-        ? (moveData.mate_in > 0 ? 'М' + moveData.mate_in : '-М' + Math.abs(moveData.mate_in))
-        : (Number(moveData.eval) > 0 ? '+' : '') + Number(moveData.eval || 0).toFixed(1)
-    );
+    badge.textContent = moveData.is_mate
+      ? (moveData.mate_in > 0 ? 'М' + moveData.mate_in : '-М' + Math.abs(moveData.mate_in))
+      : (Number(moveData.eval) > 0 ? '+' : '') + Number(moveData.eval || 0).toFixed(1);
   }
 
-  const sacrifice = moveData.sacrifice_details;
-  badge.title = marker ? marker.title + ' · клетка ' + toSquare : 'Оценка после хода: ' + badge.text;
-  if (sacrifice) {
-    badge.title += ' · Жертва: ' + sacrifice.piece + '; соперник мог ответить ' + sacrifice.recapture_san;
+  badge.title = meta ? meta.label + ' · клетка ' + toSquare : 'Оценка после хода: ' + badge.textContent;
+  if (moveData.sacrifice_details) {
+    badge.title += ' · Жертва: ' + moveData.sacrifice_details.piece +
+      '; соперник мог ответить ' + moveData.sacrifice_details.recapture_san;
   }
-  if (marker) badge.classList.add(marker.css);
+  if (meta) badge.classList.add('badge-' + meta.className);
 
-  // Chessboard.js already marks each square with its algebraic coordinate.
-  // Making the square a positioning context keeps the badge on the right
-  // square in both board orientations and at every screen size.
   squareEl.style.position = 'relative';
   squareEl.appendChild(badge);
 }
@@ -3165,19 +3148,30 @@ function formatSpentTime(seconds) {
   return `${s}s`;
 }
 
+// Reused SVG badges from imutkarsht/Chess_analyzer (GPL-3.0); see img/move-icons/ATTRIBUTION.md.
+const MOVE_ICON_ROOT = '/img/move-icons/';
+
 const ANALYSIS_CLASS_ROWS = [
-  { key: 'brilliant', label: 'Бриллиантовый', icon: '💎', className: 'brilliant' },
-  { key: 'great', label: 'Замечательный', icon: '!', className: 'great' },
-  { key: 'best', label: 'Лучший', icon: '★', className: 'best' },
-  { key: 'excellent', label: 'Отличный', icon: '✓', className: 'excellent' },
-  { key: 'good', label: 'Хороший', icon: '●', className: 'good' },
-  { key: 'inaccuracy', label: 'Неточность', icon: '⚠', className: 'inaccuracy' },
-  { key: 'mistake', label: 'Ошибка', icon: '?', className: 'mistake' },
-  { key: 'miss', label: 'Промах', icon: '✕', className: 'miss' },
-  { key: 'blunder', label: 'Зевок', icon: '‼', className: 'blunder' },
-  { key: 'book', label: 'Теория', icon: '📖', className: 'book' },
-  { key: 'forced', label: 'Вынужденный', icon: '□', className: 'forced' }
+  { key: 'brilliant', label: 'Бриллиант', iconFile: 'brilliant.svg', className: 'brilliant' },
+  { key: 'great', label: 'Замечательный', iconFile: 'great.svg', className: 'great' },
+  { key: 'best', label: 'Лучший', iconFile: 'best.svg', className: 'best' },
+  { key: 'excellent', label: 'Отличный', iconFile: 'excellent.svg', className: 'excellent' },
+  { key: 'good', label: 'Хороший', iconFile: 'good.svg', className: 'good' },
+  { key: 'inaccuracy', label: 'Неточность', iconFile: 'inaccuracy.svg', className: 'inaccuracy' },
+  { key: 'mistake', label: 'Ошибка', iconFile: 'mistake.svg', className: 'mistake' },
+  { key: 'miss', label: 'Промах', iconFile: 'miss.svg', className: 'miss' },
+  { key: 'blunder', label: 'Зевок', iconFile: 'blunder.svg', className: 'blunder' },
+  { key: 'book', label: 'Теория', iconFile: 'book.svg', className: 'book' },
+  { key: 'forced', label: 'Вынужденный', iconFile: 'forced.svg', className: 'forced' }
 ];
+
+function getMoveClassIconHTML(meta, extraClass = '') {
+  if (!meta || !meta.iconFile) return '';
+  const className = extraClass ? ' ' + extraClass : '';
+  return '<img class="move-grade-icon' + className + '" src="' +
+    MOVE_ICON_ROOT + meta.iconFile +
+    '" alt="" aria-hidden="true" loading="lazy" decoding="async">';
+}
 
 function getMoveAccuracy(move) {
   if (!move) return 0;
@@ -3212,6 +3206,9 @@ function getMoveAccuracy(move) {
 }
 
 function renderAnalysisSummary() {
+  const statsSection = document.querySelector('.analysis-player-statistics');
+  if (statsSection) statsSection.hidden = analysisMoves.length === 0;
+
   const rowsContainer = document.getElementById('analysisCategoryRows');
   if (!rowsContainer) return;
 
@@ -3253,48 +3250,31 @@ function renderAnalysisSummary() {
     return `<div class="analysis-category-row">
       <span class="analysis-category-name">${row.label}</span>
       <strong class="analysis-count white-count">${count.white}</strong>
-      <span class="analysis-category-icon icon-${row.className}" title="${row.label}">${row.icon}</span>
+      <span class="analysis-category-icon icon-${row.className}" title="${row.label}">${getMoveClassIconHTML(row, 'analysis-category-icon-image')}</span>
       <strong class="analysis-count black-count">${count.black}</strong>
     </div>`;
   }).join('');
 
-  // Player-specific accuracy and move-quality columns for the rebuilt analysis UI.
-  const updatePlayerCard = (moves, prefix) => {
-    const countFor = key => moves.filter(move => move && move.classification === key).length;
-    const goodCount = ['brilliant', 'great', 'best', 'excellent', 'good']
-      .reduce((sum, key) => sum + countFor(key), 0);
-    const errorCount = ['inaccuracy', 'mistake', 'miss', 'blunder']
-      .reduce((sum, key) => sum + countFor(key), 0);
-    const setText = (suffix, value) => {
-      const element = document.getElementById(prefix + suffix);
-      if (element) element.textContent = String(value);
-    };
+  // Count every final classification separately for White and Black.
+  const updatePlayerCard = (moves, side) => {
+    const total = document.getElementById(side + 'PlayerMoveTotal');
+    if (total) total.textContent = String(moves.length);
 
-    setText('PlayerMoveTotal', moves.length);
-    setText('PlayerGoodCount', goodCount);
-    setText('PlayerErrorCount', errorCount);
-
-    const bars = document.getElementById(prefix + 'MoveBars');
+    const bars = document.getElementById(side + 'MoveBars');
     if (!bars) return;
-    const barRows = [
-      { key: 'brilliant', short: 'Брил.', label: 'Бриллиантовые', css: 'brilliant' },
-      { key: 'great', short: 'Сил.', label: 'Замечательные', css: 'great' },
-      { key: 'best', short: 'Луч.', label: 'Лучшие', css: 'best' },
-      { key: 'excellent', short: 'Отл.', label: 'Отличные', css: 'excellent' },
-      { key: 'good', short: 'Хор.', label: 'Хорошие', css: 'good' },
-      { key: 'inaccuracy', short: 'Нет.', label: 'Неточности', css: 'inaccuracy' },
-      { key: 'mistake', short: 'Ош.', label: 'Ошибки', css: 'mistake' },
-      { key: 'miss', short: 'Пром.', label: 'Промахи', css: 'miss' },
-      { key: 'blunder', short: 'Зев.', label: 'Зевки', css: 'blunder' }
-    ];
-    const values = barRows.map(row => ({ ...row, count: countFor(row.key) }));
-    const max = Math.max(1, ...values.map(row => row.count));
-    bars.innerHTML = values.map(row => {
-      const height = row.count ? Math.max(8, Math.round((row.count / max) * 62)) : 3;
-      return `<div class="player-move-bar-item" title="${row.label}: ${row.count}">
-        <strong>${row.count}</strong>
-        <div class="player-move-bar-track"><i class="move-bar-${row.css}" style="height:${height}px"></i></div>
-        <span>${row.short}</span>
+
+    const counts = new Map(ANALYSIS_CLASS_ROWS.map(row => [row.key, 0]));
+    moves.forEach(move => {
+      const key = String(move && move.classification || '');
+      if (counts.has(key)) counts.set(key, counts.get(key) + 1);
+    });
+
+    bars.innerHTML = ANALYSIS_CLASS_ROWS.map(row => {
+      const count = counts.get(row.key) || 0;
+      return `<div class="player-move-count player-move-count-${row.className}" title="${row.label}: ${count}">
+        ${getMoveClassIconHTML(row, 'player-move-count-icon')}
+        <span class="player-move-count-label">${row.label}</span>
+        <strong>${count}</strong>
       </div>`;
     }).join('');
   };
@@ -3359,7 +3339,7 @@ function renderAnalysisSummary() {
       .sort((a, b) => a.index - b.index);
 
     const momentLabels = {
-      brilliant: '💎 Бриллиант',
+      brilliant: 'Бриллиант',
       great: 'Замечательный',
       blunder: 'Зевок',
       miss: 'Промах',
@@ -3389,7 +3369,8 @@ function renderAnalysisSummary() {
 
         const label = document.createElement('span');
         label.className = 'analysis-key-moment-label';
-        label.textContent = category;
+        const categoryMeta = ANALYSIS_CLASS_ROWS.find(row => row.key === move.classification);
+        label.innerHTML = getMoveClassIconHTML(categoryMeta, 'analysis-key-moment-icon') + '<span>' + category + '</span>';
 
         const notation = document.createElement('strong');
         notation.textContent = number + '. ' + (move.san || '—');
@@ -3577,7 +3558,8 @@ function renderAnalysisVariationMoves() {
     const meta = classMeta[move.classification];
     const badge = document.createElement('span');
     badge.className = meta ? 'move-class-icon cls-' + meta.className : 'analysis-variation-pending';
-    badge.textContent = meta ? meta.icon : (move.pending ? '…' : '—');
+    badge.innerHTML = meta ? getMoveClassIconHTML(meta, 'variation-grade-icon') : '';
+    if (!meta) badge.textContent = move.pending ? '…' : '—';
     badge.title = meta ? meta.label : (move.error || 'Ожидание оценки Stockfish');
     const score = document.createElement('span');
     score.className = 'analysis-variation-eval';
@@ -3996,7 +3978,7 @@ function renderTopLines(rawLines) {
   container.style.setProperty('grid-template-columns', 'minmax(0, 1fr)', 'important');
   container.style.setProperty('width', '100%', 'important');
   container.style.setProperty('height', 'auto', 'important');
-  container.style.setProperty('min-height', '48px', 'important');
+  container.style.setProperty('min-height', '32px', 'important');
   container.style.setProperty('overflow', 'visible', 'important');
   container.style.setProperty('visibility', 'visible', 'important');
   container.style.setProperty('opacity', '1', 'important');
@@ -4018,9 +4000,9 @@ function renderTopLines(rawLines) {
     button.dataset.engineRank = String(idx + 1);
     button.title = `Сделать ход №${idx + 1} от Stockfish`;
     button.style.setProperty('display', 'grid', 'important');
-    button.style.setProperty('grid-template-columns', '26px minmax(64px, auto) minmax(0, 1fr) auto', 'important');
+    button.style.setProperty('grid-template-columns', '18px 42px minmax(0, 1fr) auto', 'important');
     button.style.setProperty('width', '100%', 'important');
-    button.style.setProperty('min-height', '52px', 'important');
+    button.style.setProperty('min-height', '32px', 'important');
     button.style.setProperty('visibility', 'visible', 'important');
     button.style.setProperty('opacity', '1', 'important');
     button.addEventListener('click', () => window.playTopMove(line.uci));
@@ -4097,7 +4079,7 @@ function renderMoveTable() {
     const san = String(move.san || '');
     const meta = classMeta[move.classification];
     const label = meta
-      ? '<span class="move-class-icon cls-' + meta.className + '" title="' + meta.label + '" aria-label="' + meta.label + '" role="img">' + meta.icon + '</span>'
+      ? '<span class="move-class-icon cls-' + meta.className + '" title="' + meta.label + '" aria-label="' + meta.label + '" role="img">' + getMoveClassIconHTML(meta) + '</span>'
       : '';
     const evaluation = formatMoveEvaluation(move);
     const evalHtml = evaluation

@@ -14,7 +14,7 @@
 
 <link rel="stylesheet" href="/css/theme-unified.css?v=20261121-violet-slate-v3">
 <link rel="stylesheet" href="/css/analysis-only.css?v=20261216-vivid-icons-v2">
-<link rel="stylesheet" href="/css/analysis-workspace.css?v=20261216-rebuild-v1">
+<link rel="stylesheet" href="/css/analysis-workspace.css?v=20261216-compact-move-icons-stats-v1">
 <link rel="stylesheet" href="/css/auth.css?v=20261216-auth-overlay-fix">
 
 
@@ -26,7 +26,7 @@
 <script src="/js/chess-premove.js?v=20261103-unified-premove-v3" defer></script>
 <script src="/js/board-drawing.js?v=20261103-unified-premove-v3" defer></script>
 <script src="/js/auth.js?v=20261216-remove-admin-password-v2" defer></script>
-<script src="/js/index.js?v=20261216-vivid-icons-v2" defer></script>
+<script src="/js/index.js?v=20261216-compact-move-icons-stats-v1" defer></script>
 <script src="/js/analysis-workspace.js?v=20261216-rebuild-v1" defer></script>
 
 <script src="/js/errors.js?v=20261121-puzzle-proxy-v4" defer></script>
@@ -314,7 +314,7 @@
           <button class="action-btn" id="flipBoardBtn" aria-label="Перевернуть доску" title="Перевернуть доску">⇅</button>
         </div>
 
-        <section class="analysis-player-statistics" aria-label="Точность и качество ходов игроков">
+        <section class="analysis-player-statistics" aria-label="Итоговое количество ходов каждого типа" hidden>
           <article class="player-stat-card white-stat-card" id="whitePlayerStats">
             <div class="player-stat-heading">
               <div class="player-stat-identity">
@@ -324,16 +324,11 @@
               <div class="player-stat-accuracy"><strong id="analysisWhiteAccuracy">—</strong><span>точность</span></div>
             </div>
             <div class="player-stat-accuracy-track"><i id="analysisWhiteAccuracyFill"></i></div>
-            <div class="player-stat-metrics">
-              <div><strong id="whitePlayerMoveTotal">0</strong><span>ходов</span></div>
-              <div><strong id="whitePlayerGoodCount">0</strong><span>хороших</span></div>
-              <div><strong id="whitePlayerErrorCount">0</strong><span>ошибок и неточностей</span></div>
-            </div>
-            <div class="player-move-bars" id="whiteMoveBars" aria-label="Распределение качества ходов белых">
-              <div class="player-bars-empty">Статистика появится после анализа</div>
+            <div class="player-move-total"><span>Всего ходов</span><strong id="whitePlayerMoveTotal">0</strong></div>
+            <div class="player-move-bars player-move-counts" id="whiteMoveBars" aria-label="Количество ходов каждого типа у белых">
+              <div class="player-bars-empty">Статистика появится после завершения анализа партии.</div>
             </div>
           </article>
-
           <article class="player-stat-card black-stat-card" id="blackPlayerStats">
             <div class="player-stat-heading">
               <div class="player-stat-identity">
@@ -343,13 +338,9 @@
               <div class="player-stat-accuracy"><strong id="analysisBlackAccuracy">—</strong><span>точность</span></div>
             </div>
             <div class="player-stat-accuracy-track"><i id="analysisBlackAccuracyFill"></i></div>
-            <div class="player-stat-metrics">
-              <div><strong id="blackPlayerMoveTotal">0</strong><span>ходов</span></div>
-              <div><strong id="blackPlayerGoodCount">0</strong><span>хороших</span></div>
-              <div><strong id="blackPlayerErrorCount">0</strong><span>ошибок и неточностей</span></div>
-            </div>
-            <div class="player-move-bars" id="blackMoveBars" aria-label="Распределение качества ходов чёрных">
-              <div class="player-bars-empty">Статистика появится после анализа</div>
+            <div class="player-move-total"><span>Всего ходов</span><strong id="blackPlayerMoveTotal">0</strong></div>
+            <div class="player-move-bars player-move-counts" id="blackMoveBars" aria-label="Количество ходов каждого типа у чёрных">
+              <div class="player-bars-empty">Статистика появится после завершения анализа партии.</div>
             </div>
           </article>
         </section>

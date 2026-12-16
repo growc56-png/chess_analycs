@@ -1249,3 +1249,81 @@ body {
     animation-duration: .01ms !important;
   }
 }
+
+
+/* Compact move list, Stockfish variations and per-player final move counts. */
+#tab-analysis .analysis-player-statistics[hidden] { display: none !important; }
+#tab-analysis .analysis-player-statistics {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important; gap: 9px !important; width: 100% !important; margin: 12px 0 0 !important;
+}
+#tab-analysis .analysis-player-statistics .player-stat-card {
+  min-width: 0 !important; padding: 11px !important; border-radius: 10px !important;
+}
+#tab-analysis .player-move-total {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  margin: 9px 0 7px !important; color: #aab4b1 !important; font-size: 11px !important;
+}
+#tab-analysis .player-move-total strong {
+  color: #f0eee8 !important; font-size: 12px !important; font-variant-numeric: tabular-nums !important;
+}
+#tab-analysis .player-move-counts {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important; gap: 5px !important; width: 100% !important; margin-top: 5px !important;
+}
+#tab-analysis .player-move-count {
+  display: grid !important; grid-template-columns: 19px minmax(0, 1fr) 18px !important;
+  align-items: center !important; gap: 4px !important; min-width: 0 !important; min-height: 31px !important;
+  padding: 4px 5px !important; border: 1px solid rgba(255,255,255,.07) !important;
+  border-radius: 6px !important; background: rgba(0,0,0,.13) !important;
+}
+#tab-analysis .player-move-count-label {
+  min-width: 0 !important; overflow: hidden !important; color: #c6ceca !important;
+  font-size: 9px !important; line-height: 1.15 !important; text-overflow: ellipsis !important; white-space: nowrap !important;
+}
+#tab-analysis .player-move-count > strong {
+  color: #f4f2ec !important; font-size: 11px !important; text-align: right !important; font-variant-numeric: tabular-nums !important;
+}
+#tab-analysis .move-grade-icon {
+  display: block !important; width: 100% !important; height: 100% !important;
+  max-width: 20px !important; max-height: 20px !important; object-fit: contain !important;
+}
+#tab-analysis .player-move-count-icon { width: 18px !important; height: 18px !important; max-width: 18px !important; max-height: 18px !important; }
+#tab-analysis .move-table { table-layout: fixed !important; font-size: 11px !important; }
+#tab-analysis .right-panel .move-table td, #tab-analysis .move-table td { padding: 2px 4px !important; }
+#tab-analysis .right-panel .move-table .col-num, #tab-analysis .move-table .col-num { width: 29px !important; font-size: 9px !important; }
+#tab-analysis .move-cell-wrap { min-height: 22px !important; gap: 3px !important; flex-wrap: nowrap !important; }
+#tab-analysis .move-cell { min-width: 32px !important; min-height: 22px !important; padding: 2px 4px !important; border-radius: 4px !important; font-size: 11px !important; line-height: 1.1 !important; }
+#tab-analysis .move-class-icon {
+  display: inline-flex !important; flex: 0 0 16px !important; width: 16px !important; min-width: 16px !important;
+  height: 16px !important; min-height: 16px !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+}
+#tab-analysis .move-class-icon .move-grade-icon { width: 16px !important; height: 16px !important; max-width: 16px !important; max-height: 16px !important; }
+#tab-analysis .move-eval { font-size: 9px !important; }
+#tab-analysis .board-badge .move-grade-icon { width: 20px !important; height: 20px !important; max-width: 20px !important; max-height: 20px !important; }
+#tab-analysis .analysis-engine-card #topLinesList { min-height: 30px !important; gap: 3px !important; }
+#tab-analysis .top-line-button, #tab-analysis #topLinesList .top-line-button {
+  grid-template-columns: 18px 42px minmax(0, 1fr) auto !important; align-items: center !important; gap: 3px 6px !important;
+  min-height: 31px !important; margin: 2px 0 0 !important; padding: 4px 7px !important; border-radius: 6px !important;
+}
+#tab-analysis .top-line-rank { font-size: 9px !important; }
+#tab-analysis .top-line-move { font-size: 11px !important; line-height: 1.1 !important; }
+#tab-analysis .top-line-pv {
+  min-width: 0 !important; overflow: hidden !important; font-size: 9px !important; line-height: 1.15 !important;
+  text-overflow: ellipsis !important; white-space: nowrap !important;
+}
+#tab-analysis .top-line-eval { font-size: 10px !important; white-space: nowrap !important; }
+#tab-analysis .analysis-variation-move {
+  grid-template-columns: 27px minmax(30px, 1fr) 18px minmax(42px, auto) !important;
+  min-height: 30px !important; gap: 4px !important; padding: 4px 6px !important; font-size: 11px !important;
+}
+#tab-analysis .variation-grade-icon { width: 16px !important; height: 16px !important; max-width: 16px !important; max-height: 16px !important; }
+#tab-analysis .analysis-key-moment-icon { display: inline-block !important; width: 16px !important; height: 16px !important; margin-right: 5px !important; vertical-align: middle !important; }
+@media (max-width: 760px) { #tab-analysis .analysis-player-statistics { grid-template-columns: 1fr !important; } }
+@media (max-width: 520px) {
+  #tab-analysis .player-move-counts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #tab-analysis .top-line-button, #tab-analysis #topLinesList .top-line-button {
+    grid-template-columns: 16px 38px minmax(0, 1fr) auto !important; gap: 3px 4px !important;
+  }
+}
