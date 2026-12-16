@@ -3177,6 +3177,11 @@ async function analyzePGN(pgn, gameUrl) {
     return;
   }
 
+  const analysisTabButton = document.getElementById('analysisTabButton');
+  if (analysisTabButton && !analysisTabButton.classList.contains('is-active')) {
+    analysisTabButton.click();
+  }
+
   const downloadPgnButton = document.getElementById('analysisDownloadPgnBtn');
   if (downloadPgnButton) {
     downloadPgnButton.disabled = !currentAnalysisPgn;
@@ -3819,12 +3824,13 @@ function loadAnalysisData(data) {
   currentWhitePlayer = data.white_player || "White";
   currentBlackPlayer = data.black_player || "Black";
   
-  let whiteHeader = `♔ ${currentWhitePlayer}`;
-  let blackHeader = `♚ ${currentBlackPlayer}`;
-  if (myUsername) {
-    if (currentWhitePlayer.toLowerCase() === myUsername.toLowerCase()) whiteHeader += ' (Вы)';
-    if (currentBlackPlayer.toLowerCase() === myUsername.toLowerCase()) blackHeader += ' (Вы)';
-  }
+  const knownUsername = String(myUsername || '').trim().toLowerCase();
+  const whiteIsUser = Boolean(knownUsername && currentWhitePlayer.trim().toLowerCase() === knownUsername);
+  const blackIsUser = Boolean(knownUsername && currentBlackPlayer.trim().toLowerCase() === knownUsername);
+  const whiteRole = whiteIsUser ? 'Ты' : (blackIsUser ? 'Противник' : 'Белые');
+  const blackRole = blackIsUser ? 'Ты' : (whiteIsUser ? 'Противник' : 'Чёрные');
+  const whiteHeader = `♔ ${whiteRole} · ${currentWhitePlayer}`;
+  const blackHeader = `♚ ${blackRole} · ${currentBlackPlayer}`;
   document.getElementById('headerWhite').textContent = whiteHeader;
   document.getElementById('headerBlack').textContent = blackHeader;
   
@@ -4188,8 +4194,16 @@ function renderMoveTable() {
       ? '<span class="move-class-icon cls-' + meta.className + '" title="' + meta.label + '" aria-label="' + meta.label + '" role="img">' + getMoveClassIconHTML(meta) + '</span>'
       : '';
     const evaluation = formatMoveEvaluation(move);
+    let evaluationClass = 'is-equal';
+    if (move.eval_after_is_mate) {
+      evaluationClass = Number(move.eval_after_mate_in) > 0 ? 'is-white-edge' : 'is-black-edge';
+    } else {
+      const evaluationScore = Number(move.eval_after_white);
+      if (Number.isFinite(evaluationScore) && evaluationScore > 0.1) evaluationClass = 'is-white-edge';
+      else if (Number.isFinite(evaluationScore) && evaluationScore < -0.1) evaluationClass = 'is-black-edge';
+    }
     const evalHtml = evaluation
-      ? '<span class="move-eval" title="Оценка позиции после хода; знак «+» означает преимущество белых">' + evaluation + '</span>'
+      ? '<span class="move-eval ' + evaluationClass + '" title="Оценка позиции после хода; + — преимущество белых, − — чёрных">' + evaluation + '</span>'
       : '';
     return '<span class="move-cell-wrap"><button type="button" class="move-cell" data-move-index="' + index +
       '" aria-label="Перейти к ходу ' + moveNum + ', ' + color + ': ' + san + '">' + san +
