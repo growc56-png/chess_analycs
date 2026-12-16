@@ -192,6 +192,13 @@ function initApp() {
     loadStockfishStatus();
     initAnalysis();
     initRightClickDrawing('analysisBoard');
+    // Auth completes before the board is created. Wait for the visible layout,
+    // then ask Chessboard.js to calculate its square sizes from the real width.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (analysisBoard && typeof analysisBoard.resize === 'function') {
+        analysisBoard.resize();
+      }
+    }));
   } catch (error) {
     showError('<b>Не удалось запустить анализатор:</b> ' + String(error.message || error));
   }
@@ -2454,6 +2461,8 @@ function initAnalysis() {
     },
     onDrop: handleAnalysisDrop, onSnapEnd: () => clearHighlights(), pieceTheme: PIECE_THEME
   });
+  // Expose the board instance to the analysis workspace tab controller.
+  window.analysisBoard = analysisBoard;
   if (window.initBoardClickToMove) {
     window.initBoardClickToMove('analysisBoard', () => analysisGame, handleAnalysisDrop);
   }
