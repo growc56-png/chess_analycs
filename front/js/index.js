@@ -3240,6 +3240,50 @@ function renderAnalysisSummary() {
     </div>`;
   }).join('');
 
+  // Player-specific accuracy and move-quality columns for the rebuilt analysis UI.
+  const updatePlayerCard = (moves, prefix) => {
+    const countFor = key => moves.filter(move => move && move.classification === key).length;
+    const goodCount = ['brilliant', 'great', 'best', 'excellent', 'good']
+      .reduce((sum, key) => sum + countFor(key), 0);
+    const errorCount = ['inaccuracy', 'mistake', 'miss', 'blunder']
+      .reduce((sum, key) => sum + countFor(key), 0);
+    const setText = (suffix, value) => {
+      const element = document.getElementById(prefix + suffix);
+      if (element) element.textContent = String(value);
+    };
+
+    setText('PlayerMoveTotal', moves.length);
+    setText('PlayerGoodCount', goodCount);
+    setText('PlayerErrorCount', errorCount);
+
+    const bars = document.getElementById(prefix + 'MoveBars');
+    if (!bars) return;
+    const barRows = [
+      { key: 'brilliant', short: 'Брил.', label: 'Бриллиантовые', css: 'brilliant' },
+      { key: 'great', short: 'Сил.', label: 'Замечательные', css: 'great' },
+      { key: 'best', short: 'Луч.', label: 'Лучшие', css: 'best' },
+      { key: 'excellent', short: 'Отл.', label: 'Отличные', css: 'excellent' },
+      { key: 'good', short: 'Хор.', label: 'Хорошие', css: 'good' },
+      { key: 'inaccuracy', short: 'Нет.', label: 'Неточности', css: 'inaccuracy' },
+      { key: 'mistake', short: 'Ош.', label: 'Ошибки', css: 'mistake' },
+      { key: 'miss', short: 'Пром.', label: 'Промахи', css: 'miss' },
+      { key: 'blunder', short: 'Зев.', label: 'Зевки', css: 'blunder' }
+    ];
+    const values = barRows.map(row => ({ ...row, count: countFor(row.key) }));
+    const max = Math.max(1, ...values.map(row => row.count));
+    bars.innerHTML = values.map(row => {
+      const height = row.count ? Math.max(8, Math.round((row.count / max) * 62)) : 3;
+      return `<div class="player-move-bar-item" title="${row.label}: ${row.count}">
+        <strong>${row.count}</strong>
+        <div class="player-move-bar-track"><i class="move-bar-${row.css}" style="height:${height}px"></i></div>
+        <span>${row.short}</span>
+      </div>`;
+    }).join('');
+  };
+
+  updatePlayerCard(whiteMoves, 'white');
+  updatePlayerCard(blackMoves, 'black');
+
   const phaseContainer = document.getElementById('analysisPhaseRows');
   if (phaseContainer) {
     const phaseDefinitions = [
@@ -4057,6 +4101,8 @@ function renderMoveTable() {
       '<td class="col-black">' + renderCell(blackMove, i + 1, 'чёрные', moveNum) + '</td>';
     tbody.appendChild(tr);
   }
+  const emptyState = document.querySelector('.analysis-history-empty');
+  if (emptyState) emptyState.hidden = analysisMoves.length > 0;
 }
 
 function getAnalysisTrainingOpportunities() {
