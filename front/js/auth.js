@@ -273,23 +273,6 @@
       setMessage('authMessage', 'Ник: 3–24 символа. Пароль: минимум 10 символов.', '');
     });
 
-    // Дополнительный пароль вводится только владельцем админского аккаунта.
-    if (!$('authAdminPassword')) {
-      const label = document.createElement('label');
-      label.id = 'authAdminPasswordLabel';
-      const caption = document.createElement('span');
-      caption.textContent = 'Дополнительный пароль администратора (если есть)';
-      const input = document.createElement('input');
-      input.id = 'authAdminPassword';
-      input.type = 'password';
-      input.autocomplete = 'current-password';
-      input.minLength = 12;
-      input.maxLength = 128;
-      input.placeholder = 'Оставь пустым, если ты не администратор';
-      label.append(caption, input);
-      $('authLoginForm').insertBefore(label, $('authLoginForm').querySelector('button[type="submit"]'));
-    }
-
     $('authLoginForm').addEventListener('submit', async event => {
       event.preventDefault();
       const button = $('authLoginForm').querySelector('button[type="submit"]');
@@ -298,10 +281,8 @@
       try {
         await submitAuth('/api/auth/login', {
           email: $('authLoginEmail').value.trim(),
-          password: $('authLoginPassword').value,
-          admin_password: $('authAdminPassword')?.value || null
+          password: $('authLoginPassword').value
         });
-        if ($('authAdminPassword')) $('authAdminPassword').value = '';
       } catch (error) {
         setMessage('authMessage', error.message, 'error');
       } finally {
