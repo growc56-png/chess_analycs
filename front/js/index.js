@@ -1764,104 +1764,210 @@ function startAnalysisFromPgn(rawPgn) {
 
 initAnalysisSourceChooser();
 
+async function fetchChessComGamesFromServer(username, limit = 20) {
+  const cleanUsername = String(username || '').trim();
+  if (!/^[A-Za-z0-9_-]{2,25}$/.test(cleanUsername)) {
+    throw new Error('Ник должен содержать от 2 до 25 латинских букв, цифр, _ или -.');
+  }
+
+  let response;
+  try {
+    response = await fetch(
+      '/api/chesscom/' + encodeURIComponent(cleanUsername) + '/games?limit=' + encodeURIComponent(String(limit)),
+      {
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      }
+    );
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error('Не удалось связаться с локальным сервером Chess Trainer. Убедись, что запущен uvicorn и открыта страница с localhost.');
+    }
+    throw error;
+  }
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    throw new Error('Сервер вернул некорректный ответ (HTTP ' + response.status + '). Проверь терминал uvicorn.');
+  }
+
+  if (!response.ok) {
+    throw new Error(payload.detail || ('Сервер не смог загрузить партии (HTTP ' + response.status + ').'));
+  }
+  if (!Array.isArray(payload.games)) {
+    throw new Error('Сервер Chess Trainer вернул список партий в неожиданном формате.');
+  }
+
+  return {
+    username: payload.username || cleanUsername,
+    games: payload.games
+  };
+}
+
+function showChessComGamesMessage(container, message, isError = false) {
+  if (!container) return;
+  const paragraph = document.createElement('p');
+  paragraph.style.color = isError ? '#ef7777' : '#b3b3b3';
+  paragraph.style.padding = '15px';
+  paragraph.style.fontWeight = '600';
+  paragraph.textContent = message;
+  container.replaceChildren(paragraph);
+}
+
+function renderChessComGames(games, username, listContainer) {
+  latestGamesCache = games;
+  listContainer.replaceChildren();
+
+  if (!games.length) {
+    showChessComGamesMessage(listContainer, 'У этого игрока пока нет доступных партий.');
+    return;
+  }
+
+  const userLower = String(username).toLowerCase();
+  games.forEach(game => {
+    const white = game && game.white ? game.white : {};
+    const black = game && game.black ? game.black : {};
+    const whiteName = String(white.username || '');
+    const blackName = String(black.username || '');
+    const isUserWhite = whiteName.toLowerCase() === userLower;
+    const isUserBlack = blackName.toLowerCase() === userLower;
+
+    if (!isUserWhite && !isUserBlack) return;
+
+    const myResult = isUserWhite ? white.result : black.result;
+    const opponent = isUserWhite ? (blackName || 'Соперник') : (whiteName || 'Соперник');
+    const resultIsWin = myResult === 'win';
+    const resultIsLoss = ['checkmated', 'resigned', 'timeout', 'abandoned', 'lose', 'loss'].includes(String(myResult || '').toLowerCase());
+    const gameResult = resultIsWin ? 'Победа' : resultIsLoss ? 'Поражение' : 'Ничья';
+    const resultClass = resultIsWin ? 'win' : resultIsLoss ? 'loss' : 'draw';
+    const endTime = Number(game.end_time);
+    const date = Number.isFinite(endTime) && endTime > 0
+      ? new Date(endTime * 1000).toLocaleDateString()
+      : 'Дата неизвестна';
+    const accuracy = game.accuracies
+      ? (isUserWhite ? game.accuracies.white : game.accuracies.black)
+      : null;
+    const accuracyText = accuracy === null || accuracy === undefined || accuracy === ''
+      ? '—'
+      : String(accuracy) + '%';
+
+    const card = document.createElement('div');
+    card.className = 'chesscom-game-card';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Партия против ' + opponent + ', ' + gameResult);
+
+    const info = document.createElement('div');
+    info.className = 'game-info';
+    const opponentEl = document.createElement('div');
+    opponentEl.className = 'game-opponent';
+    opponentEl.textContent = 'vs ' + opponent + ' (' + String(game.time_class || 'chess') + ')';
+
+    const meta = document.createElement('div');
+    meta.className = 'game-meta';
+    const dateEl = document.createElement('span');
+    dateEl.textContent = date;
+    const accuracyEl = document.createElement('span');
+    accuracyEl.textContent = 'Точность: ';
+    const accuracyValue = document.createElement('span');
+    accuracyValue.className = 'game-accuracy';
+    accuracyValue.textContent = accuracyText;
+    accuracyEl.appendChild(accuracyValue);
+    meta.append(dateEl, accuracyEl);
+    info.append(opponentEl, meta);
+
+    const resultEl = document.createElement('div');
+    resultEl.className = 'game-result ' + resultClass;
+    resultEl.textContent = gameResult;
+    card.append(info, resultEl);
+
+    const openGame = () => {
+      if (!game.pgn) {
+        showChessComGamesMessage(listContainer, 'У выбранной партии Chess.com не вернул PGN. Попробуй другую партию.', true);
+        return;
+      }
+      listContainer.querySelectorAll('.chesscom-game-card').forEach(item => {
+        item.style.borderLeftColor = 'transparent';
+        item.classList.remove('selected');
+      });
+      card.style.borderLeftColor = '#81b64c';
+      card.classList.add('selected');
+      startAnalysis(game);
+    };
+    card.addEventListener('click', openGame);
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openGame();
+      }
+    });
+    listContainer.appendChild(card);
+  });
+
+  if (!listContainer.children.length) {
+    showChessComGamesMessage(listContainer, 'В ответе Chess.com не найдено партий для этого ника.');
+  }
+}
+
 document.getElementById('loadGamesBtn').onclick = async () => {
-  const username = document.getElementById('chesscomUsername').value.trim();
+  const input = document.getElementById('chesscomUsername');
+  const username = input ? input.value.trim() : '';
   if (!username) return alert('Введи ник на Chess.com');
-  myUsername = username;
-  const btn = document.getElementById('loadGamesBtn'); btn.disabled = true; btn.textContent = 'Загрузка...';
+
+  const btn = document.getElementById('loadGamesBtn');
   const listContainer = document.getElementById('chesscomGamesList');
-  listContainer.style.display = 'block';
-  listContainer.innerHTML = '<p style="color: #b3b3b3; padding: 15px; font-weight: 600;">Загрузка игр...</p>';
+  const oldText = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Загрузка…'; }
+  if (listContainer) {
+    listContainer.style.display = 'block';
+    showChessComGamesMessage(listContainer, 'Загружаю партии Chess.com через сервер…');
+  }
 
   try {
-    const archivesRes = await fetch(`https://api.chess.com/pub/player/${username}/games/archives`);
-    if (!archivesRes.ok) throw new Error('Игрок не найден.');
-    const archivesData = await archivesRes.json();
-    const archives = archivesData.archives || [];
-    if (archives.length === 0) { listContainer.innerHTML = '<p style="color: #b3b3b3; padding: 15px; font-weight: 600;">Игры не найдены.</p>'; return; }
-
-    const recentArchives = archives.slice(-2);
-    let allGames = [];
-    for (const url of recentArchives) {
-      const monthRes = await fetch(url);
-      if (monthRes.ok) {
-        const monthData = await monthRes.json();
-        allGames = allGames.concat(monthData.games || []);
-      }
-    }
-    allGames.sort((a, b) => b.end_time - a.end_time);
-    allGames = allGames.slice(0, 20);
-    latestGamesCache = allGames;
-    if (allGames.length === 0) { listContainer.innerHTML = '<p style="color: #b3b3b3; padding: 15px; font-weight: 600;">Игры не найдены.</p>'; return; }
-
-    listContainer.innerHTML = '';
-    allGames.forEach((game) => {
-      const white = game.white, black = game.black;
-      let myResult = '', opponent = '';
-      const userLower = username.toLowerCase();
-      if (white.username.toLowerCase() === userLower) { myResult = white.result; opponent = black.username; }
-      else { myResult = black.result; opponent = white.username; }
-
-      let gameResult = '';
-      if (myResult === 'win') gameResult = 'Победа';
-      else if (['checkmated', 'resigned', 'timeout', 'abandoned'].includes(myResult)) gameResult = 'Поражение';
-      else gameResult = 'Ничья';
-
-      let resultClass = 'draw';
-      if (gameResult === 'Победа') resultClass = 'win';
-      else if (gameResult === 'Поражение') resultClass = 'loss';
-
-      const date = new Date(game.end_time * 1000).toLocaleDateString();
-      const accuracyStr = game.accuracies ? (white.username.toLowerCase() === userLower ? game.accuracies.white : game.accuracies.black) : '—';
-
-      const card = document.createElement('div');
-      card.className = 'chesscom-game-card';
-      card.innerHTML = `<div class="game-info"><div class="game-opponent">vs ${opponent} (${game.time_class})</div><div class="game-meta"><span>${date}</span><span>Точность: <span class="game-accuracy">${accuracyStr ? accuracyStr + '%' : '—'}</span></span></div></div><div class="game-result ${resultClass}">${gameResult}</div>`;
-
-      card.onclick = () => {
-        document.querySelectorAll('.chesscom-game-card').forEach(c => c.style.borderLeftColor = 'transparent');
-        card.style.borderLeftColor = '#81b64c';
-        startAnalysis(game);
-      };
-      listContainer.appendChild(card);
-    });
-
-  } catch (e) {
-    listContainer.innerHTML = `<p style="color: #ef4444; padding: 15px; font-weight: 600;">Ошибка: ${e.message}</p>`;
+    const payload = await fetchChessComGamesFromServer(username, 20);
+    myUsername = payload.username;
+    if (input) input.value = payload.username;
+    renderChessComGames(payload.games, payload.username, listContainer);
+  } catch (error) {
+    showChessComGamesMessage(listContainer, 'Ошибка загрузки: ' + error.message, true);
   } finally {
-    btn.disabled = false;
-    btn.textContent = '📂 Посмотреть игры';
+    if (btn) { btn.disabled = false; btn.textContent = oldText || '📂 Посмотреть игры'; }
   }
 };
 
 document.getElementById('analyzeLatestBtn').onclick = async () => {
-  const username = document.getElementById('chesscomUsername').value.trim();
+  const input = document.getElementById('chesscomUsername');
+  const username = input ? input.value.trim() : '';
   if (!username) return alert('Сначала введи ник на Chess.com');
-  
-  if (latestGamesCache && latestGamesCache.length > 0 && myUsername === username) {
-    startAnalysis(latestGamesCache[0]);
-    return;
+
+  const cachedUsername = String(myUsername || '').toLowerCase();
+  if (latestGamesCache && latestGamesCache.length > 0 && cachedUsername === username.toLowerCase()) {
+    const latestCachedGame = [...latestGamesCache].sort((a, b) => Number(b.end_time || 0) - Number(a.end_time || 0))[0];
+    if (latestCachedGame && latestCachedGame.pgn) {
+      startAnalysis(latestCachedGame);
+      return;
+    }
   }
-  
-  const btn = document.getElementById('analyzeLatestBtn'); btn.disabled = true; btn.textContent = 'Поиск...';
+
+  const btn = document.getElementById('analyzeLatestBtn');
+  const oldText = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Поиск…'; }
   try {
-    const archivesRes = await fetch(`https://api.chess.com/pub/player/${username}/games/archives`);
-    const archivesData = await archivesRes.json();
-    const archives = archivesData.archives || [];
-    if (archives.length === 0) throw new Error('Игры не найдены');
-    const monthRes = await fetch(archives[archives.length - 1]);
-    const monthData = await monthRes.json();
-    const games = monthData.games || [];
-    if (games.length === 0) throw new Error('В последнем месяце нет игр');
-    
-    games.sort((a, b) => b.end_time - a.end_time);
-    myUsername = username;
-    startAnalysis(games[0]);
-  } catch (e) {
-    alert('Ошибка: ' + e.message);
+    const payload = await fetchChessComGamesFromServer(username, 1);
+    const latestGame = [...payload.games].sort((a, b) => Number(b.end_time || 0) - Number(a.end_time || 0))[0];
+    if (!latestGame) throw new Error('У этого игрока нет доступных партий.');
+    if (!latestGame.pgn) throw new Error('Chess.com не вернул PGN последней партии.');
+
+    myUsername = payload.username;
+    if (input) input.value = payload.username;
+    latestGamesCache = [latestGame];
+    startAnalysis(latestGame);
+  } catch (error) {
+    alert('Не удалось загрузить последнюю партию: ' + error.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = '⚡ Анализ';
+    if (btn) { btn.disabled = false; btn.textContent = oldText || '⚡ Анализ'; }
   }
 };
 
