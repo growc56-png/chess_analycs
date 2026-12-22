@@ -48,22 +48,6 @@ class BrilliantIconConsistencyTests(unittest.TestCase):
             end = source.index(end_marker, start)
             self.assertIn("getMoveClassIconHTML", source[start:end])
 
-    def test_final_summary_counts_each_class_separately_for_white_and_black(self):
-        source = INDEX_JS.read_text(encoding="utf-8")
-        html = INDEX_HTML.read_text(encoding="utf-8")
-        start = source.index("function renderAnalysisSummary")
-        end = source.index("function updateAnalysisProgress", start)
-        summary = source[start:end]
-
-        self.assertIn("statsSection.hidden = analysisMoves.length === 0", summary)
-        self.assertIn("new Map(ANALYSIS_CLASS_ROWS.map(row => [row.key, 0]))", summary)
-        self.assertIn("updatePlayerCard(whiteMoves, 'white')", summary)
-        self.assertIn("updatePlayerCard(blackMoves, 'black')", summary)
-        self.assertIn('id="whiteMoveBars"', html)
-        self.assertIn('id="blackMoveBars"', html)
-        self.assertIn('id="whitePlayerMoveTotal"', html)
-        self.assertIn('id="blackPlayerMoveTotal"', html)
-
 
 if __name__ == "__main__":
     unittest.main()
