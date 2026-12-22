@@ -1,4 +1,4 @@
-"""Regression tests for the first Roadmap ЕГЭ diagnostic."""
+"""Regression tests for the simplified Roadmap ЕГЭ input flow."""
 import json
 import unittest
 from pathlib import Path
@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_FILE = ROOT / "front" / "js" / "ege-tasks-2027.json"
 HTML_FILE = ROOT / "front" / "html" / "index.html"
 JS_FILE = ROOT / "front" / "js" / "roadmap.js"
+CSS_FILE = ROOT / "front" / "css" / "roadmap.css"
 
 
 class EgeRoadmapDiagnosticTests(unittest.TestCase):
@@ -40,20 +41,30 @@ class EgeRoadmapDiagnosticTests(unittest.TestCase):
         self.assertIn("символьной", info[23][1].lower())
         self.assertIn("сортировки", info[25][1].lower())
 
-    def test_page_uses_only_roadmap_assets(self):
+    def test_homepage_has_only_three_number_inputs(self):
         html = HTML_FILE.read_text(encoding="utf-8")
-        self.assertIn("/css/roadmap.css", html)
-        self.assertIn("/js/roadmap.js", html)
-        self.assertNotIn("/js/auth.js", html)
-        self.assertNotIn("chessboard", html.lower())
+        for input_id in ("informaticsInput", "russianInput", "mathInput"):
+            self.assertIn('id="' + input_id + '"', html)
+        self.assertEqual(html.count('class="task-input"'), 3)
+        self.assertIn('id="themeToggle"', html)
+        self.assertNotIn("data-answer-id", html)
 
-    def test_local_progress_and_personal_difficulty_logic(self):
+    def test_simple_input_and_theme_switch_are_wired(self):
         source = JS_FILE.read_text(encoding="utf-8")
+        self.assertIn("function parseNumbers(raw, max)", source)
         self.assertIn("localStorage.setItem(STORAGE_KEY", source)
-        self.assertIn('category:"С нуля"', source)
-        self.assertIn('category:"Сложно"', source)
-        self.assertIn('category:"Средне"', source)
-        self.assertIn('category:"Легко"', source)
+        self.assertIn("localStorage.setItem(THEME_KEY", source)
+        self.assertIn("document.documentElement.dataset.theme = selected", source)
+        self.assertIn('task[2] === "B"', source)
+        self.assertIn('task[2] === "P"', source)
+        self.assertIn('task[2] === "V"', source)
+        self.assertNotIn("function renderTasks()", source)
+
+    def test_styles_are_grayscale(self):
+        css = CSS_FILE.read_text(encoding="utf-8")
+        self.assertIn("--bg: #ffffff", css)
+        self.assertIn("--bg: #111111", css)
+        self.assertNotIn("#70a9ec", css.lower())
 
 
 if __name__ == "__main__":
