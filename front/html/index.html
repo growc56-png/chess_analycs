@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Roadmap ЕГЭ</title>
-  <meta name="description" content="Простой персональный маршрут подготовки к ЕГЭ.">
-  <link rel="stylesheet" href="/css/roadmap.css?v=20261222-simple-bw-v2">
-  <script src="/js/roadmap.js?v=20261222-simple-bw-v2" defer></script>
+  <meta name="description" content="Персональный план подготовки к ЕГЭ по информатике, русскому языку и профильной математике.">
+  <link rel="stylesheet" href="/css/roadmap.css?v=20261222-subject-dashboard-v1">
+  <script src="/js/roadmap.js?v=20261222-subject-dashboard-v1" defer></script>
 </head>
 <body>
   <main class="page">
@@ -16,51 +16,86 @@
       <button id="themeToggle" class="theme-toggle" type="button" aria-label="Включить чёрную тему">Чёрная тема</button>
     </header>
 
-    <section class="intro">
-      <p class="eyebrow">ТВОЯ ПОДГОТОВКА К ЕГЭ</p>
-      <h1>Что ты уже умеешь решать?</h1>
-      <p class="intro-text">Введи номера заданий, которые можешь решать самостоятельно. Все остальные задания попадут в твой план подготовки.</p>
-    </section>
-
-    <section class="subjects" aria-label="Задания по предметам">
-      <article class="subject">
-        <div class="subject-heading"><h2>Информатика</h2><span class="task-total">27 заданий</span></div>
-        <label for="informaticsInput">Номера заданий, которые умеешь решать</label>
-        <input id="informaticsInput" class="task-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Например: 1, 2, 5-8" aria-describedby="informaticsHelp informaticsError">
-        <div class="input-bottom"><span id="informaticsHelp" class="input-help">Номера от 1 до 27. Можно указывать диапазоны.</span><span id="informaticsCount" class="input-count">0 из 27</span></div>
-        <p id="informaticsError" class="input-error" role="alert" hidden></p>
-      </article>
-
-      <article class="subject">
-        <div class="subject-heading"><h2>Русский язык</h2><span class="task-total">27 заданий</span></div>
-        <label for="russianInput">Номера заданий, которые умеешь решать</label>
-        <input id="russianInput" class="task-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Например: 1-7, 9, 12, 15" aria-describedby="russianHelp russianError">
-        <div class="input-bottom"><span id="russianHelp" class="input-help">Номера от 1 до 27. Можно указывать диапазоны.</span><span id="russianCount" class="input-count">0 из 27</span></div>
-        <p id="russianError" class="input-error" role="alert" hidden></p>
-      </article>
-
-      <article class="subject">
-        <div class="subject-heading"><h2>Профильная математика</h2><span class="task-total">19 заданий</span></div>
-        <label for="mathInput">Номера заданий, которые умеешь решать</label>
-        <input id="mathInput" class="task-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Например: 1-4, 6-8" aria-describedby="mathHelp mathError">
-        <div class="input-bottom"><span id="mathHelp" class="input-help">Номера от 1 до 19. Можно указывать диапазоны.</span><span id="mathCount" class="input-count">0 из 19</span></div>
-        <p id="mathError" class="input-error" role="alert" hidden></p>
-      </article>
-    </section>
-
-    <section class="summary">
-      <div><strong id="knownTotal">0 из 73</strong><span>заданий уже умеешь решать</span></div>
-      <button id="buildRoadmap" class="primary-button" type="button" disabled>Составить мой Roadmap</button>
-    </section>
-
-    <section id="roadmapResult" class="result" hidden aria-live="polite">
-      <div class="result-header">
-        <div><p class="eyebrow">ТВОЙ РЕЗУЛЬТАТ</p><h2>Что учить дальше</h2></div>
-        <button id="editAnswers" class="text-button" type="button">Изменить номера</button>
+    <section id="startScreen" class="start-screen">
+      <div class="intro">
+        <p class="eyebrow">ТВОЯ ПОДГОТОВКА К ЕГЭ</p>
+        <h1>Что ты уже умеешь решать?</h1>
+        <p class="intro-text">Введи номера заданий, которые можешь решать самостоятельно. После этого откроется твой учебный кабинет со списком тем, примерами и материалами.</p>
       </div>
-      <p id="resultSummary" class="result-summary"></p>
-      <div id="resultSubjects" class="result-subjects"></div>
-      <p class="result-note">Порядок построен от базовых заданий к повышенным и высоким по классификации ФИПИ. Номера, которые ты не указал, считаются ещё не освоенными — их можно будет уточнить практическим тестом.</p>
+
+      <section class="subjects-input" aria-label="Оценка знаний по предметам">
+        <article class="subject-input-card">
+          <div class="subject-heading"><h2>Информатика</h2><span class="task-total">27 заданий</span></div>
+          <label for="informaticsInput">Номера заданий, которые умеешь решать</label>
+          <input id="informaticsInput" class="task-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Например: 1, 2, 5-8" aria-describedby="informaticsHelp informaticsError">
+          <div class="input-bottom"><span id="informaticsHelp" class="input-help">Номера от 1 до 27. Можно указывать диапазоны.</span><span id="informaticsCount" class="input-count">0 из 27</span></div>
+          <p id="informaticsError" class="input-error" role="alert" hidden></p>
+        </article>
+
+        <article class="subject-input-card">
+          <div class="subject-heading"><h2>Русский язык</h2><span class="task-total">27 заданий</span></div>
+          <label for="russianInput">Номера заданий, которые умеешь решать</label>
+          <input id="russianInput" class="task-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Например: 1-7, 9, 12, 15" aria-describedby="russianHelp russianError">
+          <div class="input-bottom"><span id="russianHelp" class="input-help">Номера от 1 до 27. Можно указывать диапазоны.</span><span id="russianCount" class="input-count">0 из 27</span></div>
+          <p id="russianError" class="input-error" role="alert" hidden></p>
+        </article>
+
+        <article class="subject-input-card">
+          <div class="subject-heading"><h2>Профильная математика</h2><span class="task-total">19 заданий</span></div>
+          <label for="mathInput">Номера заданий, которые умеешь решать</label>
+          <input id="mathInput" class="task-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Например: 1-4, 6-8" aria-describedby="mathHelp mathError">
+          <div class="input-bottom"><span id="mathHelp" class="input-help">Номера от 1 до 19. Можно указывать диапазоны.</span><span id="mathCount" class="input-count">0 из 19</span></div>
+          <p id="mathError" class="input-error" role="alert" hidden></p>
+        </article>
+      </section>
+
+      <section class="summary">
+        <div><strong id="knownTotal">0 из 73</strong><span>заданий уже умеешь решать</span></div>
+        <button id="buildRoadmap" class="primary-button" type="button" disabled>Открыть мой кабинет</button>
+      </section>
+      <p class="start-note">Номера можно будет изменить позже. Прогресс по заданиям сохраняется в этом браузере.</p>
+    </section>
+
+    <section id="dashboard" class="dashboard" hidden aria-live="polite">
+      <div class="dashboard-shell">
+        <aside class="sidebar">
+          <div class="sidebar-title">МОИ ПРЕДМЕТЫ</div>
+          <nav id="subjectNavigation" class="subject-navigation" aria-label="Выбор предмета"></nav>
+          <div class="sidebar-bottom">
+            <button id="editAnswers" class="sidebar-edit" type="button">Изменить начальные номера</button>
+            <p>Прогресс сохраняется автоматически.</p>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <div class="workspace-heading">
+            <div>
+              <p class="eyebrow">МОЙ ПЛАН ПОДГОТОВКИ</p>
+              <h1 id="selectedSubjectTitle">Информатика</h1>
+              <p id="subjectProgressText" class="subject-progress-text"></p>
+            </div>
+          </div>
+
+          <div id="resourceBar" class="resource-bar"></div>
+
+          <div class="overall-progress">
+            <div class="overall-progress-top"><span>Общий прогресс</span><strong id="overallProgressText">0 из 73</strong></div>
+            <div class="progress-track"><span id="overallProgressBar"></span></div>
+          </div>
+
+          <div class="task-toolbar">
+            <h2>Задания</h2>
+            <div id="taskFilters" class="task-filters" aria-label="Фильтр заданий">
+              <button type="button" class="filter-button active" data-filter="all">Все</button>
+              <button type="button" class="filter-button" data-filter="todo">Не сделано</button>
+              <button type="button" class="filter-button" data-filter="done">Сделано</button>
+            </div>
+          </div>
+
+          <div id="taskList" class="task-list"></div>
+          <p class="dashboard-note">Примеры показывают тип задания своими словами и не являются заданиями из реального варианта ЕГЭ. Сверяй актуальные требования с материалами ФИПИ.</p>
+        </section>
+      </div>
     </section>
 
     <footer class="footer">ROADMAP ЕГЭ <span>Структура заданий: ФИПИ · 2027</span></footer>
