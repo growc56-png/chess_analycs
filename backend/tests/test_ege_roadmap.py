@@ -38,7 +38,7 @@ class EgeRoadmapDiagnosticTests(unittest.TestCase):
         self.assertIn("текстового процессора", info[9][1].lower())
         self.assertIn("маска подсети", info[12][1].lower())
         self.assertIn("символьной", info[23][1].lower())
-        self.assertIn("сортировкой", info[25][1].lower())
+        self.assertIn("сортировки", info[25][1].lower())
 
     def test_page_uses_only_roadmap_assets(self):
         html = HTML_FILE.read_text(encoding="utf-8")
