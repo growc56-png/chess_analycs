@@ -11,11 +11,11 @@
   function parseNumbers(raw, max) {
     const value = String(raw || "").trim();
     if (!value) return { numbers: [], errors: [] };
-    const tokens = value.split(/[,;\\s]+/).filter(Boolean);
+    const tokens = value.split(/[,;\s]+/).filter(Boolean);
     const numbers = new Set();
     const errors = [];
     for (const token of tokens) {
-      const match = /^(\\d+)(?:-(\\d+))?$/.exec(token);
+      const match = /^(\d+)(?:-(\d+))?$/.exec(token);
       if (!match) {
         errors.push(token);
         continue;
