@@ -62,6 +62,27 @@ class EgeRoadmapDiagnosticTests(unittest.TestCase):
         self.assertIn('task[2] === "V"', source)
         self.assertNotIn("function renderTasks()", source)
 
+    def test_dashboard_has_an_example_and_a_progress_action_for_every_task(self):
+        for subject in self.data["subjects"]:
+            self.assertTrue(subject.get("youtubeChannelUrl"), subject["id"])
+            self.assertTrue(subject.get("practiceUrl"), subject["id"])
+            for task in subject["tasks"]:
+                self.assertEqual(len(task), 4, (subject["id"], task[0]))
+                self.assertTrue(task[3].strip(), (subject["id"], task[0]))
+        html = HTML_FILE.read_text(encoding="utf-8")
+        self.assertIn('id="subjectNavigation"', html)
+        self.assertIn('id="taskList"', html)
+        self.assertIn('id="dashboard"', html)
+
+    def test_dashboard_progress_and_resource_links_are_wired(self):
+        source = JS_FILE.read_text(encoding="utf-8")
+        self.assertIn("function renderDashboard()", source)
+        self.assertIn("function saveProgress()", source)
+        self.assertIn("STATUS_KEY", source)
+        self.assertIn("youtube.com/results?search_query=", source)
+        self.assertIn("subject.practiceUrl", source)
+        self.assertIn("FIPI_URL", source)
+
     def test_styles_are_grayscale(self):
         css = CSS_FILE.read_text(encoding="utf-8")
         self.assertIn("--bg: #ffffff", css)
