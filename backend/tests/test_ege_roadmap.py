@@ -52,6 +52,8 @@ class EgeRoadmapDiagnosticTests(unittest.TestCase):
     def test_simple_input_and_theme_switch_are_wired(self):
         source = JS_FILE.read_text(encoding="utf-8")
         self.assertIn("function parseNumbers(raw, max)", source)
+        self.assertIn(r"value.split(/[,;\\s]+/)", source)
+        self.assertIn(r"/^(\\d+)(?:-(\\d+))?$/", source)
         self.assertIn("localStorage.setItem(STORAGE_KEY", source)
         self.assertIn("localStorage.setItem(THEME_KEY", source)
         self.assertIn("document.documentElement.dataset.theme = selected", source)
