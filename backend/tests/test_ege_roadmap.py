@@ -57,9 +57,9 @@ class EgeRoadmapDiagnosticTests(unittest.TestCase):
         self.assertIn("localStorage.setItem(STORAGE_KEY", source)
         self.assertIn("localStorage.setItem(THEME_KEY", source)
         self.assertIn("document.documentElement.dataset.theme = selected", source)
-        self.assertIn('task[2] === "B"', source)
-        self.assertIn('task[2] === "P"', source)
-        self.assertIn('task[2] === "V"', source)
+        self.assertIn('B:"базовый уровень"', source)
+        self.assertIn('P:"повышенный уровень"', source)
+        self.assertIn('V:"высокий уровень"', source)
         self.assertNotIn("function renderTasks()", source)
 
     def test_dashboard_has_an_example_and_a_progress_action_for_every_task(self):
