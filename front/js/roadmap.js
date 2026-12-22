@@ -1,8 +1,15 @@
 (() => {
-  const STORAGE_KEY = "roadmap-ege.diagnostic.v2";
+  const STORAGE_KEY = "roadmap-ege.diagnostic.v3";
+  const LEGACY_STORAGE_KEY = "roadmap-ege.diagnostic.v2";
+  const STATUS_KEY = "roadmap-ege.progress.v1";
   const THEME_KEY = "roadmap-ege.theme.v1";
+  const FIPI_URL = "https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege";
   let subjects = [];
   let solved = {};
+  let completed = {};
+  let activeSubjectId = "informatics";
+  let activeFilter = "all";
+  let hasSavedPlan = false;
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -39,12 +46,12 @@
   function save() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: 2,
+        version: 3,
         solved,
         savedAt: new Date().toISOString()
       }));
     } catch (error) {
-      console.warn("Не удалось сохранить номера заданий:", error);
+      console.warn("Не удалось сохранить начальные номера:", error);
     }
   }
 
@@ -58,19 +65,40 @@
     }
   }
 
+  function saveProgress() {
+    try {
+      localStorage.setItem(STATUS_KEY, JSON.stringify({
+        version: 1,
+        completed,
+        savedAt: new Date().toISOString()
+      }));
+    } catch (error) {
+      console.warn("Не удалось сохранить прогресс:", error);
+    }
+  }
+
   function loadSaved() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      if (saved && saved.version === 2 && saved.solved && typeof saved.solved === "object") solved = saved.solved;
+      const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "null");
+      const saved = current || legacy;
+      if (saved && saved.solved && typeof saved.solved === "object") {
+        solved = saved.solved;
+        hasSavedPlan = true;
+      }
     } catch (error) {
       console.warn("Не удалось загрузить сохранённые номера:", error);
       solved = {};
+      hasSavedPlan = false;
     }
   }
 
   function loadDraft() {
     try {
-      const draft = JSON.parse(localStorage.getItem(STORAGE_KEY + ".draft") || "{}");
+      const draft = JSON.parse(
+        localStorage.getItem(STORAGE_KEY + ".draft") ||
+        localStorage.getItem(LEGACY_STORAGE_KEY + ".draft") || "{}"
+      );
       for (const subject of subjects) {
         const input = $(subject.id + "Input");
         input.value = typeof draft[subject.id] === "string" ? draft[subject.id] :
@@ -79,6 +107,26 @@
     } catch (error) {
       console.warn("Не удалось загрузить черновик:", error);
     }
+  }
+
+  function loadProgress() {
+    let savedProgress = null;
+    try {
+      savedProgress = JSON.parse(localStorage.getItem(STATUS_KEY) || "null");
+    } catch (error) {
+      savedProgress = null;
+    }
+    for (const subject of subjects) {
+      const validNumbers = new Set(subject.tasks.map(task => task[0]));
+      const stored = savedProgress && savedProgress.completed &&
+        Array.isArray(savedProgress.completed[subject.id])
+        ? savedProgress.completed[subject.id].filter(number => validNumbers.has(number))
+        : null;
+      completed[subject.id] = stored || (
+        Array.isArray(solved[subject.id]) ? solved[subject.id].filter(number => validNumbers.has(number)) : []
+      );
+    }
+    if (!savedProgress) saveProgress();
   }
 
   function readSubjectInput(subject) {
@@ -109,6 +157,111 @@
     setText("knownTotal", count + " из " + total);
   }
 
+  function getSubjectProgress(subject) {
+    const done = new Set(completed[subject.id] || []);
+    return subject.tasks.filter(task => done.has(task[0])).length;
+  }
+
+  function renderNavigation() {
+    $("subjectNavigation").innerHTML = subjects.map(subject => {
+      const done = getSubjectProgress(subject);
+      const active = subject.id === activeSubjectId ? " active" : "";
+      return '<button type="button" class="subject-nav-button' + active +
+        '" data-subject-id="' + escapeHtml(subject.id) + '">' +
+        '<span>' + escapeHtml(subject.shortName || subject.name) + '</span>' +
+        '<span class="subject-nav-count">' + done + '/' + subject.tasksCount + '</span></button>';
+    }).join("");
+  }
+
+  function renderOverallProgress() {
+    let done = 0;
+    let total = 0;
+    for (const subject of subjects) {
+      done += getSubjectProgress(subject);
+      total += subject.tasksCount;
+    }
+    setText("overallProgressText", done + " из " + total);
+    $("overallProgressBar").style.width = (total ? done / total * 100 : 0) + "%";
+  }
+
+  function resourceLinks(subject) {
+    return '<a class="resource-link" href="' + escapeHtml(subject.youtubeChannelUrl) +
+      '" target="_blank" rel="noopener noreferrer">YouTube · ' + escapeHtml(subject.youtubeChannelName) + '</a>' +
+      '<a class="resource-link" href="' + escapeHtml(subject.practiceUrl) +
+      '" target="_blank" rel="noopener noreferrer">Практика · Решу ЕГЭ</a>' +
+      '<a class="resource-link" href="' + FIPI_URL +
+      '" target="_blank" rel="noopener noreferrer">Открытый банк ФИПИ</a>';
+  }
+
+  function renderTaskCard(subject, task, isDone) {
+    const number = task[0];
+    const title = task[1];
+    const levelNames = { B:"базовый уровень", P:"повышенный уровень", V:"высокий уровень" };
+    const searchText = "ЕГЭ " + subject.name + " задание " + number + " " + title + " " + subject.youtubeChannelName;
+    const videoUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(searchText);
+    const example = !isDone && task[3]
+      ? '<p class="task-example">Пример: (' + escapeHtml(task[3]) + ')</p>'
+      : "";
+    const status = isDone ? "Сделано" : "Не сделано";
+    return '<article class="task-card' + (isDone ? " is-done" : "") + '">' +
+      '<div class="task-card-main"><div class="task-title-row">' +
+      '<span class="task-number">№ ' + number + '</span>' +
+      '<h3 class="task-title">' + escapeHtml(title) + '</h3>' +
+      '<span class="task-level">' + escapeHtml(levelNames[task[2]] || "") + '</span>' +
+      '<span class="task-status-label">' + status + '</span></div>' + example +
+      '<div class="task-links">' +
+      '<a href="' + escapeHtml(videoUrl) + '" target="_blank" rel="noopener noreferrer">Видео по теме на YouTube</a>' +
+      '<a href="' + escapeHtml(subject.practiceUrl) + '" target="_blank" rel="noopener noreferrer">Решать задания</a>' +
+      '<a href="' + FIPI_URL + '" target="_blank" rel="noopener noreferrer">Банк ФИПИ</a>' +
+      '</div></div>' +
+      '<button type="button" class="task-toggle" data-toggle-task="' + number + '">' +
+      (isDone ? "Вернуть в план" : "Отметить сделанным") + '</button></article>';
+  }
+
+  function renderTaskSection(title, tasks, subject, doneSet) {
+    if (!tasks.length) return "";
+    return '<section class="task-section"><h3 class="task-section-title">' +
+      title + ' <span>' + tasks.length + '</span></h3><div class="task-cards">' +
+      tasks.map(task => renderTaskCard(subject, task, doneSet.has(task[0]))).join("") +
+      '</div></section>';
+  }
+
+  function renderDashboard() {
+    const subject = subjects.find(item => item.id === activeSubjectId) || subjects[0];
+    if (!subject) return;
+    activeSubjectId = subject.id;
+    const doneSet = new Set(completed[subject.id] || []);
+    const doneCount = subject.tasks.filter(task => doneSet.has(task[0])).length;
+    const remaining = subject.tasks.filter(task => !doneSet.has(task[0]));
+    const doneTasks = subject.tasks.filter(task => doneSet.has(task[0]));
+    setText("selectedSubjectTitle", subject.name);
+    setText("subjectProgressText", doneCount + " из " + subject.tasksCount + " заданий выполнено");
+    $("resourceBar").innerHTML = resourceLinks(subject);
+
+    let taskHtml = "";
+    if (activeFilter === "all" || activeFilter === "todo") {
+      taskHtml += renderTaskSection("Не сделано", remaining, subject, doneSet);
+    }
+    if (activeFilter === "all" || activeFilter === "done") {
+      taskHtml += renderTaskSection("Сделано", doneTasks, subject, doneSet);
+    }
+    if (!taskHtml) taskHtml = '<div class="empty-tasks">В этой категории пока нет заданий.</div>';
+    $("taskList").innerHTML = taskHtml;
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+      button.classList.toggle("active", button.dataset.filter === activeFilter);
+    });
+    renderNavigation();
+    renderOverallProgress();
+  }
+
+  function openDashboard() {
+    $("startScreen").hidden = true;
+    $("dashboard").hidden = false;
+    renderDashboard();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function renderRoadmap() {
     if (!allInputsValid()) {
       const firstInvalid = document.querySelector('[aria-invalid="true"]');
@@ -119,36 +272,12 @@
     const solvedNow = {};
     for (const subject of subjects) solvedNow[subject.id] = readSubjectInput(subject).numbers;
     solved = solvedNow;
+    completed = {};
+    for (const subject of subjects) completed[subject.id] = [...solvedNow[subject.id]];
     save();
     saveDraft();
-
-    const totalTasks = subjects.reduce((sum, subject) => sum + subject.tasksCount, 0);
-    const totalSolved = subjects.reduce((sum, subject) => sum + solved[subject.id].length, 0);
-    setText("resultSummary", "Ты отметил " + totalSolved + " из " + totalTasks + " заданий как освоенные. Оставшиеся " + (totalTasks-totalSolved) + " заданий войдут в маршрут.");
-
-    $("resultSubjects").innerHTML = subjects.map(subject => {
-      const known = new Set(solved[subject.id]);
-      const remaining = subject.tasks.filter(task => !known.has(task[0]));
-      const groups = [
-        { title:"Базовые", tasks:remaining.filter(task => task[2] === "B") },
-        { title:"Повышенные", tasks:remaining.filter(task => task[2] === "P") },
-        { title:"Высокие", tasks:remaining.filter(task => task[2] === "V") }
-      ].filter(group => group.tasks.length);
-      const groupHtml = groups.length ? groups.map(group =>
-        '<div class="difficulty-line"><span>' + group.title + '</span><strong>' +
-        group.tasks.map(task => task[0]).join(", ") + '</strong></div>'
-      ).join("") : '<p class="all-done">Все задания этого предмета отмечены как освоенные.</p>';
-
-      return '<article class="result-subject"><div class="result-subject-head"><h3>' +
-        escapeHtml(subject.name) + '</h3><span>' + known.size + ' / ' + subject.tasksCount + '</span></div>' +
-        '<div class="result-columns"><div class="known-line"><span>Уже умеешь</span><strong>' +
-        (known.size ? [...known].join(", ") : "Пока нет отмеченных") +
-        '</strong></div><div class="remaining-block"><span class="remaining-label">ДОБАВЛЕНО В ROADMAP</span>' +
-        groupHtml + '</div></div></article>';
-    }).join("");
-
-    $("roadmapResult").hidden = false;
-    $("roadmapResult").scrollIntoView({ behavior:"smooth", block:"start" });
+    saveProgress();
+    openDashboard();
   }
 
   function applyTheme(theme) {
@@ -169,37 +298,66 @@
         saveDraft();
       });
     }
+
     $("buildRoadmap").addEventListener("click", renderRoadmap);
     $("editAnswers").addEventListener("click", () => {
-      $("roadmapResult").hidden = true;
+      $("dashboard").hidden = true;
+      $("startScreen").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
       $("informaticsInput").focus();
-      window.scrollTo({ top:0, behavior:"smooth" });
     });
     $("themeToggle").addEventListener("click", () => {
       applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
+    $("subjectNavigation").addEventListener("click", event => {
+      const button = event.target.closest("[data-subject-id]");
+      if (!button) return;
+      activeSubjectId = button.dataset.subjectId;
+      activeFilter = "all";
+      renderDashboard();
+    });
+    $("taskFilters").addEventListener("click", event => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      renderDashboard();
+    });
+    $("taskList").addEventListener("click", event => {
+      const button = event.target.closest("[data-toggle-task]");
+      if (!button) return;
+      const number = Number(button.dataset.toggleTask);
+      const list = completed[activeSubjectId] || [];
+      completed[activeSubjectId] = list.includes(number)
+        ? list.filter(item => item !== number)
+        : [...list, number].sort((a, b) => a - b);
+      saveProgress();
+      renderDashboard();
     });
   }
 
   async function init() {
     try {
-      const response = await fetch("/js/ege-tasks-2027.json", { cache:"no-store" });
+      const response = await fetch("/js/ege-tasks-2027.json", { cache: "no-store" });
       if (!response.ok) throw new Error("Не удалось загрузить список заданий (HTTP " + response.status + ").");
       const payload = await response.json();
       if (!payload || !Array.isArray(payload.subjects)) throw new Error("Файл заданий имеет неверный формат.");
       subjects = payload.subjects;
-      const expected = { informatics:27, russian:27, math:19 };
+      const expected = { informatics: 27, russian: 27, math: 19 };
       for (const [id, count] of Object.entries(expected)) {
         const subject = subjects.find(item => item.id === id);
         if (!subject || subject.tasks.length !== count) throw new Error("Неверное количество заданий: " + id);
+        if (subject.tasks.some(task => !task[3])) throw new Error("Не заполнен пример для задания: " + id);
       }
       loadSaved();
       loadDraft();
+      loadProgress();
       bindEvents();
       updateSummary();
       let theme = "light";
       try { theme = localStorage.getItem(THEME_KEY) || "light"; } catch (error) { /* Use default theme. */ }
       applyTheme(theme);
       $("buildRoadmap").disabled = false;
+      if (hasSavedPlan) openDashboard();
     } catch (error) {
       console.error("Не удалось запустить Roadmap ЕГЭ:", error);
       $("buildRoadmap").disabled = true;
