@@ -7,7 +7,9 @@
   <title>Roadmap ЕГЭ</title>
   <meta name="description" content="Персональный план подготовки к ЕГЭ по информатике, русскому языку и профильной математике.">
   <link rel="stylesheet" href="/css/roadmap.css?v=20261222-subject-dashboard-v1">
+  <link rel="stylesheet" href="/css/weekly-plan.css?v=20261224-weekly-v1">
   <script src="/js/roadmap.js?v=20261222-subject-dashboard-v1" defer></script>
+  <script src="/js/weekly-plan.js?v=20261224-weekly-v1" defer></script>
 </head>
 <body>
   <main class="page">
@@ -77,6 +79,23 @@
           </div>
 
           <div id="resourceBar" class="resource-bar"></div>
+
+          <section class="weekly-plan" aria-labelledby="weeklyPlanTitle">
+            <header class="weekly-plan-header">
+              <div>
+                <p class="eyebrow">ПЛАНИРУЙ ПОДГОТОВКУ</p>
+                <h2 id="weeklyPlanTitle">Расписание на неделю</h2>
+                <p class="weekly-plan-subtitle"><span id="weekDateRange"></span> · Отмечай выполненные пункты</p>
+              </div>
+              <div class="weekly-plan-total">
+                <strong id="weekTotalProgress">0 из 16</strong>
+                <span>задач за неделю</span>
+                <div class="weekly-total-track"><span id="weekTotalProgressBar"></span></div>
+              </div>
+            </header>
+            <nav id="weekDayNavigation" class="week-day-navigation" aria-label="Выбор дня недели"></nav>
+            <div id="weekDayContent" class="week-day-content" aria-live="polite"></div>
+          </section>
 
           <div class="overall-progress">
             <div class="overall-progress-top"><span>Общий прогресс</span><strong id="overallProgressText">0 из 73</strong></div>
