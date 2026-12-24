@@ -4,66 +4,85 @@
     {
       id: "mon", short: "ПН", name: "Понедельник", focus: "Профильная математика",
       subjectId: "math", subjectLabel: "Профмат",
-      description: "Начни с темы, в которой чаще всего ошибаешься.",
+      description: "100 минут удели профмату, затем коротко повтори информатику и запиши ошибки.",
+      schedule: "100 минут профмат · 15 минут информатика · 5 минут разбор ошибок",
       tasks: [
-        { id: "theory", title: "Разобрать теорию по одной слабой теме или номеру", minutes: 30 },
-        { id: "practice", title: "Решить 3–5 задач и разобрать каждую ошибку", minutes: 30 }
+        { id: "mon-main-theory", type: "Основной предмет · Профмат", title: "Разобрать теорию и примеры по одной слабой теме профмата", minutes: 50 },
+        { id: "mon-main-practice", type: "Основной предмет · Профмат", title: "Решить 3–5 задач по этой теме самостоятельно", minutes: 50 },
+        { id: "mon-mini-review", type: "Мини-повторение · Информатика", title: "Повторить один алгоритм или решить короткую задачу на Python", minutes: 15 },
+        { id: "mon-errors", type: "Разбор ошибок", title: "Записать ошибки дня и правильный способ решения", minutes: 5 }
       ]
     },
     {
       id: "tue", short: "ВТ", name: "Вторник", focus: "Информатика",
       subjectId: "informatics", subjectLabel: "Информатика",
-      description: "Практика на Python: не просто прочитай решение, а напиши код самостоятельно.",
+      description: "Основное время — информатика и самостоятельное программирование. В конце повтори русский.",
+      schedule: "100 минут информатика · 15 минут русский · 5 минут разбор ошибок",
       tasks: [
-        { id: "code", title: "Решить одну задачу ЕГЭ на Python по текущей теме", minutes: 40 },
-        { id: "test", title: "Проверить код на разных данных и записать ошибки", minutes: 20 }
+        { id: "tue-main-theory", type: "Основной предмет · Информатика", title: "Разобрать тему: алгоритмы, системы счисления, таблицы или программирование", minutes: 50 },
+        { id: "tue-main-practice", type: "Основной предмет · Информатика", title: "Решить задачу ЕГЭ на Python самостоятельно и проверить её на разных данных", minutes: 50 },
+        { id: "tue-mini-review", type: "Мини-повторение · Русский", title: "Повторить одно правило и решить 2–3 коротких задания", minutes: 15 },
+        { id: "tue-errors", type: "Разбор ошибок", title: "Записать ошибки дня и что нужно повторить", minutes: 5 }
       ]
     },
     {
       id: "wed", short: "СР", name: "Среда", focus: "Русский язык",
       subjectId: "russian", subjectLabel: "Русский",
-      description: "Одна тема за раз: правило, примеры и самостоятельная практика.",
+      description: "Разбери одно правило русского языка и закрепи его практикой. В конце — профмат.",
+      schedule: "100 минут русский · 15 минут профмат · 5 минут разбор ошибок",
       tasks: [
-        { id: "rule", title: "Повторить одно правило и разобрать примеры", minutes: 30 },
-        { id: "words", title: "Решить задания по теме и повторить трудные слова", minutes: 30 }
+        { id: "wed-main-theory", type: "Основной предмет · Русский", title: "Разобрать одно правило орфографии, пунктуации или грамматики", minutes: 50 },
+        { id: "wed-main-practice", type: "Основной предмет · Русский", title: "Решить подборку заданий по правилу и проверить каждое решение", minutes: 50 },
+        { id: "wed-mini-review", type: "Мини-повторение · Профмат", title: "Повторить формулу и решить 1–2 задачи по уже изученной теме", minutes: 15 },
+        { id: "wed-errors", type: "Разбор ошибок", title: "Записать ошибки дня и правило, которое их исправляет", minutes: 5 }
       ]
     },
     {
       id: "thu", short: "ЧТ", name: "Четверг", focus: "Профильная математика",
       subjectId: "math", subjectLabel: "Профмат",
-      description: "Второй день математики — закрепи материал на задачах другого типа.",
+      description: "Второй большой день профмата: возьми другой тип задач и решай без подсказок.",
+      schedule: "100 минут профмат · 15 минут информатика · 5 минут разбор ошибок",
       tasks: [
-        { id: "second-topic", title: "Разобрать ещё один тип задач: уравнения, геометрия, производная и т. д.", minutes: 35 },
-        { id: "solutions", title: "Решить задачи без подсказок и проверить ход решения", minutes: 25 }
+        { id: "thu-main-topic", type: "Основной предмет · Профмат", title: "Разобрать второй тип задач: уравнения, геометрия, производная или вероятность", minutes: 50 },
+        { id: "thu-main-practice", type: "Основной предмет · Профмат", title: "Решить задачи без подсказок и проверить полное оформление", minutes: 50 },
+        { id: "thu-mini-review", type: "Мини-повторение · Информатика", title: "Повторить алгоритм или решить одну небольшую задачу на Python", minutes: 15 },
+        { id: "thu-errors", type: "Разбор ошибок", title: "Записать ошибки дня и способ не повторить их", minutes: 5 }
       ]
     },
     {
       id: "fri", short: "ПТ", name: "Пятница", focus: "Информатика",
       subjectId: "informatics", subjectLabel: "Информатика",
-      description: "Закрепи программирование и алгоритмы на самостоятельном решении.",
+      description: "Закрепи программирование и алгоритмы, а затем удели немного времени русскому.",
+      schedule: "100 минут информатика · 15 минут русский · 5 минут разбор ошибок",
       tasks: [
-        { id: "algorithm", title: "Порешать одну тему: алгоритмы, таблицы, графы или программирование", minutes: 40 },
-        { id: "independent", title: "Решить задачу самостоятельно и разобрать ошибки", minutes: 20 }
+        { id: "fri-main-topic", type: "Основной предмет · Информатика", title: "Разобрать сложную тему или разобрать чужое решение по шагам", minutes: 50 },
+        { id: "fri-main-practice", type: "Основной предмет · Информатика", title: "Решить задачу самостоятельно, протестировать код и объяснить алгоритм", minutes: 50 },
+        { id: "fri-mini-review", type: "Мини-повторение · Русский", title: "Повторить трудные слова или одно правило и решить 2–3 задания", minutes: 15 },
+        { id: "fri-errors", type: "Разбор ошибок", title: "Записать ошибки дня и вопросы, которые остались", minutes: 5 }
       ]
     },
     {
       id: "sat", short: "СБ", name: "Суббота", focus: "Русский язык",
       subjectId: "russian", subjectLabel: "Русский",
-      description: "Чередуй орфографию, пунктуацию и работу с текстом.",
+      description: "Закрепи русский на практике и не забудь коротко повторить профмат.",
+      schedule: "100 минут русский · 15 минут профмат · 5 минут разбор ошибок",
       tasks: [
-        { id: "text", title: "Повторить пунктуацию, орфографию или анализ текста", minutes: 35 },
-        { id: "mini-test", title: "Решить мини-подборку из 5 заданий и проверить ответы", minutes: 25 }
+        { id: "sat-main-topic", type: "Основной предмет · Русский", title: "Разобрать тему: орфография, пунктуация, нормы или анализ текста", minutes: 50 },
+        { id: "sat-main-practice", type: "Основной предмет · Русский", title: "Решить мини-вариант по выбранным темам и проверить ответы", minutes: 50 },
+        { id: "sat-mini-review", type: "Мини-повторение · Профмат", title: "Повторить формулы и решить 1–2 короткие задачи", minutes: 15 },
+        { id: "sat-errors", type: "Разбор ошибок", title: "Записать ошибки недели по русскому и правило для повторения", minutes: 5 }
       ]
     },
     {
       id: "sun", short: "ВС", name: "Воскресенье", focus: "Повторение недели",
       subjectId: null, subjectLabel: "Все предметы",
-      description: "Новых тем сегодня не добавляем. Повтори материал и найди, что нужно подтянуть.",
+      description: "Новых тем не добавляем. Спокойно повтори все три предмета и выбери слабые места на следующую неделю.",
+      schedule: "15 минут профмат · 15 минут информатика · 15 минут русский · 5 минут планирование",
       tasks: [
-        { id: "math-review", title: "Повторить ошибки и формулы по профмату", minutes: 15 },
-        { id: "informatics-review", title: "Повторить один алгоритм или задачу по информатике", minutes: 15 },
-        { id: "russian-review", title: "Повторить правила и трудные слова по русскому", minutes: 15 },
-        { id: "next-week", title: "Записать темы, которые нужно повторить на следующей неделе", minutes: 5 }
+        { id: "math-review", type: "Повторение · Профмат", title: "Повторить формулы и ошибки по профмату", minutes: 15 },
+        { id: "informatics-review", type: "Повторение · Информатика", title: "Повторить один алгоритм или задачу по информатике", minutes: 15 },
+        { id: "russian-review", type: "Повторение · Русский", title: "Повторить правила и трудные слова по русскому", minutes: 15 },
+        { id: "next-week", type: "Планирование", title: "Выбрать слабые темы, которые нужно разобрать на следующей неделе", minutes: 5 }
       ]
     }
   ];
@@ -165,7 +184,8 @@
       const checked = doneIds.has(task.id);
       return '<label class="week-task' + (checked ? ' is-done' : '') + '">' +
         '<input type="checkbox" data-week-task="' + escapeHtml(task.id) + '"' + (checked ? ' checked' : '') + '>' +
-        '<span class="week-task-copy"><strong>' + escapeHtml(task.title) + '</strong>' +
+        '<span class="week-task-copy"><span class="week-task-type">' + escapeHtml(task.type || "Задача") + '</span>' +
+        '<strong>' + escapeHtml(task.title) + '</strong>' +
         '<small>' + task.minutes + ' минут</small></span>' +
         '</label>';
     }).join("");
@@ -180,7 +200,8 @@
         '<div class="week-detail-heading">' +
           '<div><p class="week-detail-kicker">' + day.name.toUpperCase() + ' · ПЛАН НА ДЕНЬ</p>' +
           '<h3>' + escapeHtml(day.focus) + '</h3>' +
-          '<p class="week-detail-description">' + escapeHtml(day.description) + '</p></div>' +
+          '<p class="week-detail-description">' + escapeHtml(day.description) + '</p>' +
+          '<p class="week-detail-routine">' + escapeHtml(day.schedule) + '</p></div>' +
           '<div class="week-day-progress"><strong>' + doneCount + '/' + day.tasks.length + '</strong><span>выполнено</span></div>' +
         '</div>' +
         '<div class="week-day-progress-track"><span style="width:' + progress + '%"></span></div>' +
