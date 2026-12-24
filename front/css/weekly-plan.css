@@ -246,3 +246,29 @@
   .week-task-copy { display: grid; gap: 3px; }
   .week-detail-footer { align-items: flex-start; flex-direction: column; }
 }
+
+.weekly-routine-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--line-strong);
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 11px;
+}
+.weekly-routine-note strong { color: var(--text); }
+.week-task-copy { align-items: flex-start; }
+.week-task-type {
+  flex: 0 0 100%;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.week-task.is-done .week-task-type { opacity: .7; }
+.week-detail-routine {
+  margin: 8px 0 0;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
